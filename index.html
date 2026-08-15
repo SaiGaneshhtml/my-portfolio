@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Archivo+Black&family=Anton&display=swap"
     rel="stylesheet">
 
   <style>
@@ -412,6 +412,8 @@
     .hero-headline-wrap {
       text-align: center;
       padding-top: 36px;
+      transform-style: preserve-3d;
+      perspective: 1000px;
     }
 
     .hero-kicker {
@@ -431,17 +433,55 @@
       letter-spacing: -0.035em;
       line-height: 0.92;
       text-transform: uppercase;
+      transform-style: preserve-3d;
     }
 
     .hero h1 .name-line {
-      display: block;
+      display: flex;
+      width: 100%;
+      justify-content: center;
+      gap: min(5vw, 44px);
+      margin-bottom: 36px;
+      perspective: 500px; /* Stronger 3D perspective depth */
+      transform-style: preserve-3d;
+      font-family: 'Archivo Black', var(--display), sans-serif;
+      font-weight: 900;
       font-size: 0.28em;
-      font-weight: 500;
-      letter-spacing: 0.01em;
-      text-transform: none;
-      font-family: var(--body);
-      color: var(--ink-soft);
-      margin-bottom: 14px;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .name-line .name-part {
+      display: inline-block;
+      will-change: transform, opacity;
+      opacity: 0;
+      text-shadow: 1px 1px 0px rgba(0,0,0,0.06), 2px 2px 0px rgba(0,0,0,0.04);
+    }
+
+    .name-line .left-part {
+      transform-origin: right center;
+      transform: rotateY(38deg) rotateZ(-3.5deg) translateZ(-40px) translateX(-20px);
+      animation: leftReveal 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
+    }
+
+    .name-line .right-part {
+      transform-origin: left center;
+      transform: rotateY(-38deg) rotateZ(3.5deg) translateZ(-40px) translateX(20px);
+      animation: rightReveal 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
+    }
+
+    @keyframes leftReveal {
+      to {
+        opacity: 1;
+        transform: rotateY(30deg) rotateZ(-2.5deg) translateZ(0) translateX(0);
+      }
+    }
+
+    @keyframes rightReveal {
+      to {
+        opacity: 1;
+        transform: rotateY(-30deg) rotateZ(2.5deg) translateZ(0) translateX(0);
+      }
     }
 
     .hero .sub {
@@ -460,26 +500,38 @@
     /* fan stage */
     .fan-stage {
       position: relative;
-      height: min(58vw, 480px);
+      height: 400px;
       margin: 56px auto 0;
-      max-width: 920px;
+      width: 100vw;
+      left: 50%;
+      right: 50%;
+      margin-left: -50vw;
+      margin-right: -50vw;
       display: flex;
       align-items: center;
       justify-content: center;
-      perspective: 1500px;
+      overflow: hidden;
+      perspective: 1200px;
     }
 
     .fan-card {
       position: absolute;
-      width: min(30vw, 220px);
+      width: 200px;
       aspect-ratio: 9/12;
       background: #fff;
       border: 1px solid var(--line);
       border-radius: 16px;
-      box-shadow: 0 30px 60px -20px rgba(11, 11, 12, 0.18);
+      box-shadow: 0 20px 45px -15px rgba(11, 11, 12, 0.15);
       overflow: hidden;
       transform-style: preserve-3d;
-      will-change: transform;
+      left: 50%;
+      top: 50%;
+      margin-left: -100px;
+      /* center horizontally */
+      margin-top: -133px;
+      /* center vertically */
+      will-change: transform, opacity;
+      opacity: 0;
     }
 
     .fan-card .fc-top {
@@ -553,113 +605,65 @@
       background: linear-gradient(155deg, var(--accent-soft), var(--paper-2));
     }
 
-    .fan-card.c1 {
-      z-index: 1;
-      animation: floatC1 10s cubic-bezier(.45, .05, .55, .95) infinite;
+    /* Staggered 3D carousel scroll animation */
+    .fan-card:nth-child(1) {
+      animation: curveScroll 15s linear infinite;
+      animation-delay: 0s;
     }
 
-    .fan-card.c2 {
-      z-index: 2;
-      animation: floatC2 11.5s cubic-bezier(.45, .05, .55, .95) infinite;
+    .fan-card:nth-child(2) {
+      animation: curveScroll 15s linear infinite;
       animation-delay: -3s;
     }
 
-    .fan-card.c3 {
-      z-index: 2;
-      animation: floatC3 11s cubic-bezier(.45, .05, .55, .95) infinite;
+    .fan-card:nth-child(3) {
+      animation: curveScroll 15s linear infinite;
       animation-delay: -6s;
     }
 
-    .fan-card.c4 {
-      z-index: 1;
-      animation: floatC4 12.5s cubic-bezier(.45, .05, .55, .95) infinite;
-      animation-delay: -2s;
+    .fan-card:nth-child(4) {
+      animation: curveScroll 15s linear infinite;
+      animation-delay: -9s;
     }
 
-    @keyframes floatC1 {
-
-      0%,
-      100% {
-        transform: rotate(-14deg) translate(-128%, 10%) translate(0px, 0px) translateZ(0px) rotateY(0deg);
-      }
-
-      25% {
-        transform: rotate(-19deg) translate(-128%, 10%) translate(-34px, -16px) translateZ(40px) rotateY(10deg);
-      }
-
-      50% {
-        transform: rotate(-9deg) translate(-128%, 10%) translate(38px, 10px) translateZ(0px) rotateY(-9deg);
-      }
-
-      75% {
-        transform: rotate(-16deg) translate(-128%, 10%) translate(-14px, -10px) translateZ(20px) rotateY(5deg);
-      }
+    .fan-card:nth-child(5) {
+      animation: curveScroll 15s linear infinite;
+      animation-delay: -12s;
     }
 
-    @keyframes floatC2 {
-
-      0%,
-      100% {
-        transform: rotate(-5deg) translate(-52%, -6%) translate(0px, 0px) translateZ(0px) rotateY(0deg);
+    @keyframes curveScroll {
+      0% {
+        transform: translateX(48vw) rotateY(-35deg) translateZ(-180px) scale(0.85);
+        opacity: 0;
+        z-index: 1;
       }
 
-      25% {
-        transform: rotate(-11deg) translate(-52%, -6%) translate(-30px, -18px) translateZ(60px) rotateY(9deg);
+      8% {
+        opacity: 0.9;
       }
 
+      /* Center point - card is flat, full scale, and closest to viewer */
       50% {
-        transform: rotate(1deg) translate(-52%, -6%) translate(34px, 8px) translateZ(10px) rotateY(-8deg);
+        transform: translateX(0) rotateY(0deg) translateZ(80px) scale(1.06);
+        opacity: 1;
+        z-index: 3;
       }
 
-      75% {
-        transform: rotate(-8deg) translate(-52%, -6%) translate(-12px, -12px) translateZ(35px) rotateY(4deg);
+      92% {
+        opacity: 0.9;
       }
-    }
 
-    @keyframes floatC3 {
-
-      0%,
       100% {
-        transform: rotate(6deg) translate(48%, -4%) translate(0px, 0px) translateZ(0px) rotateY(0deg);
-      }
-
-      25% {
-        transform: rotate(12deg) translate(48%, -4%) translate(32px, -16px) translateZ(60px) rotateY(-9deg);
-      }
-
-      50% {
-        transform: rotate(-1deg) translate(48%, -4%) translate(-36px, 10px) translateZ(10px) rotateY(8deg);
-      }
-
-      75% {
-        transform: rotate(9deg) translate(48%, -4%) translate(14px, -10px) translateZ(35px) rotateY(-4deg);
-      }
-    }
-
-    @keyframes floatC4 {
-
-      0%,
-      100% {
-        transform: rotate(15deg) translate(120%, 12%) translate(0px, 0px) translateZ(0px) rotateY(0deg);
-      }
-
-      25% {
-        transform: rotate(21deg) translate(120%, 12%) translate(34px, -14px) translateZ(40px) rotateY(-10deg);
-      }
-
-      50% {
-        transform: rotate(9deg) translate(120%, 12%) translate(-38px, 8px) translateZ(0px) rotateY(9deg);
-      }
-
-      75% {
-        transform: rotate(18deg) translate(120%, 12%) translate(16px, -10px) translateZ(20px) rotateY(-5deg);
+        transform: translateX(-48vw) rotateY(35deg) translateZ(-180px) scale(0.85);
+        opacity: 0;
+        z-index: 1;
       }
     }
 
     .avatar-mark {
-      position: relative;
+      position: absolute;
       z-index: 5;
-      width: min(30vw, 230px);
+      width: min(30vw, 210px);
       aspect-ratio: 1/1;
       border-radius: 50%;
       background: var(--ink);
@@ -667,12 +671,26 @@
       align-items: center;
       justify-content: center;
       box-shadow: 0 40px 70px -20px rgba(11, 11, 12, 0.35);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      animation: avatarFloat 6s ease-in-out infinite alternate;
+    }
+
+    @keyframes avatarFloat {
+      0% {
+        transform: translate(-50%, -53%) scale(0.98);
+      }
+
+      100% {
+        transform: translate(-50%, -47%) scale(1.02);
+      }
     }
 
     .avatar-mark .initials {
       font-family: var(--display);
       font-weight: 700;
-      font-size: min(9vw, 68px);
+      font-size: min(9vw, 64px);
       color: #fff;
       letter-spacing: -0.03em;
     }
@@ -816,6 +834,18 @@
       border: 1px solid var(--line);
       border-radius: var(--radius);
       background: var(--paper);
+    }
+
+    .stat.stat-iith {
+      background: linear-gradient(rgba(245, 244, 240, 0.92), rgba(245, 244, 240, 0.92)), url('assets/iith_logo.png') no-repeat center bottom -12px;
+      background-size: 52%;
+    }
+
+    .stat.stat-iith .n {
+      background: linear-gradient(135deg, #f05a28, #e52a1a);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: inline-block;
     }
 
     .stat .n {
@@ -1021,12 +1051,15 @@
       padding: 120px 0;
     }
 
-    .proj-scroll {
+    .proj-scroll.wrap {
       display: flex;
       gap: 24px;
       overflow-x: auto;
       overflow-y: hidden;
-      padding: 60px 4px 46px;
+      padding-top: 60px;
+      padding-bottom: 46px;
+      padding-left: calc(50% - min(78vw, 380px) / 2);
+      padding-right: calc(50% - min(78vw, 380px) / 2);
       scroll-snap-type: x mandatory;
       -webkit-overflow-scrolling: touch;
       perspective: 1600px;
@@ -1051,7 +1084,7 @@
       background: #fff;
       transform-style: preserve-3d;
       will-change: transform, opacity;
-      transition: transform .18s ease-out, opacity .18s ease-out, box-shadow .25s ease;
+      transition: box-shadow .25s ease, border-color .25s ease;
     }
 
     .proj-card:hover {
@@ -1121,11 +1154,22 @@
     }
 
     .p1 .proj-shot {
-      background: linear-gradient(155deg, #e7e9ff, #f5f4f0);
+      background: #f5f4f0 url('assets/dental-clinic-dashboard.png') no-repeat center top;
+      background-size: cover;
+    }
+
+    .p1 .proj-shot .shot-inner {
+      opacity: 0;
     }
 
     .p2 .proj-shot {
-      background: linear-gradient(155deg, #e3f6ec, #f5f4f0);
+      background: #ffffff url('assets/iith_logo.png') no-repeat center center;
+      background-size: contain;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05);
+    }
+
+    .p2 .proj-shot .shot-inner {
+      opacity: 0;
     }
 
     .p3 .proj-shot {
@@ -1134,6 +1178,94 @@
 
     .p4 .proj-shot {
       background: linear-gradient(155deg, #eee6fb, #f5f4f0);
+    }
+
+    .p5 .proj-shot {
+      background: #02071a url('assets/agentic_ai.png') no-repeat center center;
+      background-size: cover;
+    }
+
+    .p5 .proj-shot .shot-inner {
+      opacity: 0;
+    }
+
+    /* GitHub "More" Card */
+    .proj-card.p-more {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .more-card-link {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      padding: 36px 28px;
+      justify-content: space-between;
+      color: #fff;
+    }
+
+    .more-card-content {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      height: 100%;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .git-icon-wrap {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+      color: #fff;
+      transition: background 0.3s ease, transform 0.3s ease;
+    }
+
+    .p-more:hover .git-icon-wrap {
+      background: var(--accent);
+      transform: scale(1.1) rotate(-8deg);
+    }
+
+    .p-more h3 {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 1.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    .p-more p {
+      color: var(--ink-faint);
+      font-size: 0.9rem;
+      max-width: 240px;
+      line-height: 1.4;
+    }
+
+    .view-more-action {
+      margin-top: 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border-bottom: 2px solid #fff;
+      padding-bottom: 2px;
+      transition: gap 0.3s ease, border-color 0.3s ease;
+    }
+
+    .p-more:hover .view-more-action {
+      gap: 12px;
+      border-color: var(--accent);
+      color: var(--accent-soft);
     }
 
     .proj-body {
@@ -1711,7 +1843,10 @@
 
       <div class="hero-headline-wrap wrap">
         <h1>
-          <span class="name-line">D. Sai Ganesh Dinavahi</span>
+          <span class="name-line">
+            <span class="name-part left-part">Sai&nbsp;Ganesh</span>
+            <span class="name-part right-part">Dinavahi</span>
+          </span>
           Full Stack<br>Developer
         </h1>
         <p class="sub">Building products end-to-end with <b>Angular</b>, <b>React</b> &amp; <b>Node.js</b> — currently
@@ -1724,7 +1859,7 @@
            has been uploaded via /admin, this button auto-uses that
            instead (see resumeBtn logic in the JS at the bottom).
       ============================================================ -->
-        <a href="#PLACEHOLDER_RESUME_LINK" class="resume-btn" id="resumeBtn" target="_blank" rel="noopener">
+        <a href="SaiGanesh_Dinavahi_FullStack_Developer.pdf" class="resume-btn" id="resumeBtn" target="_blank" rel="noopener" download="SaiGanesh_Dinavahi_FullStack_Developer.pdf">
           <span>Download Resume</span>
           <span class="resume-btn-arrow">↓</span>
         </a>
@@ -1767,6 +1902,16 @@
             <div class="fc-block"></div>
           </div>
         </div>
+        <!-- Card 5 (Duplicate of c1 to complete the 5-card infinite loop spacing) -->
+        <div class="fan-card c1">
+          <div class="fc-top"><span></span><span></span><span></span></div>
+          <div class="fc-body">
+            <div class="fc-tag">Dental Dashboard</div>
+            <div class="fc-bar w60"></div>
+            <div class="fc-bar w40"></div>
+            <div class="fc-block"></div>
+          </div>
+        </div>
 
         <div class="avatar-mark">
           <div class="ring"></div>
@@ -1800,7 +1945,7 @@
               <div class="n">2+ yrs</div>
               <div class="l">Production experience</div>
             </div>
-            <div class="stat">
+            <div class="stat stat-iith">
               <div class="n">IIT-H</div>
               <div class="l">5G research ecosystem</div>
             </div>
@@ -2131,6 +2276,44 @@
             </div>
           </div>
         </article>
+
+        <article class="proj-card p5">
+          <div class="proj-shot">
+            <div class="fc-top"><span></span><span></span><span></span></div>
+            <div class="shot-inner">Agentic AI</div>
+          </div>
+          <div class="proj-body">
+            <div class="proj-tag-eyebrow">Open source · AI</div>
+            <h3>Agentic AI Workflows</h3>
+            <p class="desc">A framework and repository for building autonomous, multi-agent workflows and coding tools.
+            </p>
+            <div class="tech-tags">
+              <span class="tech-tag">Python</span><span class="tech-tag">LLMs</span><span class="tech-tag">Agents</span>
+            </div>
+            <div class="proj-links">
+              <a href="https://github.com/SaiGaneshhtml/AgenticAI" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="proj-card p-more">
+          <a href="https://github.com/SaiGaneshhtml" target="_blank" rel="noopener" class="more-card-link">
+            <div class="more-card-content">
+              <div class="git-icon-wrap">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+                </svg>
+              </div>
+              <h3>More Projects</h3>
+              <p>Explore all open-source repositories and contributions on my GitHub profile.</p>
+              <div class="view-more-action">
+                <span>Go to GitHub</span>
+                <span class="arrow">→</span>
+              </div>
+            </div>
+          </a>
+        </article>
       </div>
     </section>
 
@@ -2176,11 +2359,11 @@
            Replace YOUR_FORM_ID below with your real Formspree form ID
            (create one free at https://formspree.io). No backend needed.
       ============================================================ -->
-        <form class="contact-form reveal" id="contactForm" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+        <form class="contact-form reveal" id="contactForm">
           <div class="form-row">
             <div class="field">
-              <label for="fname">Full name</label>
-              <input type="text" id="fname" name="name" placeholder="Your name" required>
+              <label for="fname">Full name <span style="color:var(--ink-faint);font-weight:400;">(optional)</span></label>
+              <input type="text" id="fname" name="name" placeholder="Your name">
             </div>
             <div class="field">
               <label for="femail">Email address</label>
@@ -2189,7 +2372,7 @@
           </div>
           <div class="field">
             <label for="fcompany">Company / Organization</label>
-            <input type="text" id="fcompany" name="company" placeholder="Where you're writing from">
+            <input type="text" id="fcompany" name="_subject" placeholder="Where you're writing from">
           </div>
           <div class="field">
             <label for="fmessage">Message</label>
@@ -2199,20 +2382,13 @@
           <button type="submit" class="submit-btn" id="submitBtn"><span>Send Message</span> <span
               class="arrow-ico">→</span></button>
           <p class="form-status" id="formStatus"></p>
-          <p class="form-note">Powered by Formspree — no backend required. Swap in your form ID before deploying.</p>
         </form>
       </div>
     </section>
 
   </main>
 
-  <footer class="wrap">
-    <span class="fl">© 2026 D. Sai Ganesh · Built in Hyderabad</span>
-    <div class="fr">
-      <a href="#top">Back to top ↑</a>
-      <a href="https://github.com/SaiGaneshhtml" target="_blank" rel="noopener">GitHub</a>
-    </div>
-  </footer>
+
 
   <!-- ============================================================
      ADMIN VIEW — /admin (hash-routed: yoursite.com/#admin)
@@ -2346,36 +2522,40 @@
         window.addEventListener('load', requestCoverflowUpdate);
       }
 
-      /* ---- Contact form (Formspree AJAX submit) ---- */
+      /* ---- Contact form (FormSubmit.co AJAX) ---- */
       var form = document.getElementById('contactForm');
       var statusEl = document.getElementById('formStatus');
       var submitBtn = document.getElementById('submitBtn');
       form.addEventListener('submit', function (e) {
         e.preventDefault();
-        if (form.action.indexOf('YOUR_FORM_ID') !== -1) {
-          statusEl.textContent = 'Form not connected yet — add your Formspree form ID in the HTML.';
-          statusEl.className = 'form-status err';
-          return;
-        }
         submitBtn.disabled = true;
         statusEl.textContent = 'Sending…';
         statusEl.className = 'form-status';
-        var data = new FormData(form);
-        fetch(form.action, {
+
+        var formData = new FormData(form);
+        var jsonData = {};
+        formData.forEach(function(value, key) { jsonData[key] = value; });
+
+        fetch('https://formsubmit.co/ajax/64f2eda054e0a6078324d1e3f8b5a734', {
           method: 'POST',
-          body: data,
-          headers: { 'Accept': 'application/json' }
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify(jsonData)
         }).then(function (res) {
-          if (res.ok) {
-            statusEl.textContent = 'Message sent — thanks! I\'ll get back to you soon.';
+          return res.json();
+        }).then(function (data) {
+          if (data.success) {
+            statusEl.textContent = 'Message sent! I\'ll get back to you soon. ✅';
             statusEl.className = 'form-status ok';
             form.reset();
           } else {
-            statusEl.textContent = 'Something went wrong. Please email me directly instead.';
+            statusEl.textContent = 'Something went wrong. Please try again.';
             statusEl.className = 'form-status err';
           }
         }).catch(function () {
-          statusEl.textContent = 'Network error. Please email me directly instead.';
+          statusEl.textContent = 'Network error. Please try again.';
           statusEl.className = 'form-status err';
         }).finally(function () {
           submitBtn.disabled = false;
@@ -2406,7 +2586,7 @@
       var uploadMsg = document.getElementById('adminUploadMsg');
       var adminLogout = document.getElementById('adminLogout');
 
-      /* ---- Hero resume button: use uploaded resume if present, else placeholder ---- */
+      /* ---- Hero resume button: use uploaded resume if present, else default file ---- */
       var resumeBtn = document.getElementById('resumeBtn');
       function refreshResumeButton() {
         var data = localStorage.getItem(LS_RESUME_DATA);
@@ -2416,9 +2596,9 @@
           resumeBtn.setAttribute('download', name || 'resume.pdf');
           resumeBtn.removeAttribute('data-placeholder');
         } else {
-          resumeBtn.href = '#PLACEHOLDER_RESUME_LINK';
-          resumeBtn.removeAttribute('download');
-          resumeBtn.setAttribute('data-placeholder', '1');
+          resumeBtn.href = 'SaiGanesh_Dinavahi_FullStack_Developer.pdf';
+          resumeBtn.setAttribute('download', 'SaiGanesh_Dinavahi_FullStack_Developer.pdf');
+          resumeBtn.removeAttribute('data-placeholder');
         }
       }
       resumeBtn.addEventListener('click', function (e) {
