@@ -442,13 +442,17 @@
       justify-content: center;
       gap: min(5vw, 44px);
       margin-bottom: 36px;
-      perspective: 500px; /* Stronger 3D perspective depth */
+      perspective: 500px;
       transform-style: preserve-3d;
-      font-family: 'Archivo Black', var(--display), sans-serif;
-      font-weight: 900;
-      font-size: 0.28em;
+      font-family: 'Anton', var(--display), sans-serif;
+      font-weight: 400;
+      font-size: 0.34em;
       text-transform: uppercase;
-      color: var(--ink);
+      letter-spacing: 0.04em;
+      background: linear-gradient(135deg, #4f46e5, #9333ea, #ec4899);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
     }
 
     .name-line .name-part {
@@ -1151,6 +1155,15 @@
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: rgba(11, 11, 12, 0.35);
+    }
+
+    .p0 .proj-shot {
+      background: #111029 url('assets/security_audit.png') no-repeat center center;
+      background-size: cover;
+    }
+
+    .p0 .proj-shot .shot-inner {
+      opacity: 0;
     }
 
     .p1 .proj-shot {
@@ -1889,6 +1902,10 @@
       transform: translateX(4px);
     }
 
+    .scroll-prompt-mobile {
+      display: none;
+    }
+
     /* ---- Mobile Responsive ---- */
     @media (max-width: 560px) {
       .wrap {
@@ -1911,14 +1928,44 @@
       }
 
       .hero h1 .name-line {
-        gap: min(3vw, 20px);
-        font-size: 0.22em;
-        margin-bottom: 16px;
+        gap: min(4vw, 24px);
+        font-size: 0.45em;
+        margin-bottom: 18px;
         perspective: 800px;
       }
 
       .hero h1 {
         font-size: clamp(2.2rem, 12vw, 4rem);
+      }
+
+      .scroll-prompt-mobile {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: var(--accent);
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(43, 47, 234, 0.3);
+        margin-top: 14px;
+        animation: bounceSwipe 1.6s ease-in-out infinite;
+      }
+
+      .scroll-prompt-mobile svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      @keyframes bounceSwipe {
+        0%, 100% {
+          transform: translateX(0);
+          box-shadow: 0 4px 12px rgba(43, 47, 234, 0.3);
+        }
+        50% {
+          transform: translateX(8px);
+          box-shadow: 0 4px 20px rgba(43, 47, 234, 0.5);
+        }
       }
 
       .fan-stage {
@@ -2380,10 +2427,34 @@
             <h2>Projects</h2>
           </div>
           <p>Scroll horizontally — production apps, research tooling, and internal platforms.</p>
+          <div class="scroll-prompt-mobile" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </div>
         </div>
       </div>
 
       <div class="proj-scroll wrap reveal">
+        <article class="proj-card p0">
+          <div class="proj-shot">
+            <div class="fc-top"><span></span><span></span><span></span></div>
+            <div class="shot-inner">Security Audit</div>
+          </div>
+          <div class="proj-body">
+            <div class="proj-tag-eyebrow">Open source · Security</div>
+            <h3>Full-Stack Security Audit</h3>
+            <p class="desc">A full-stack auditing platform to analyze codebase vulnerabilities, dependencies, and check endpoint security configurations.</p>
+            <div class="tech-tags">
+              <span class="tech-tag">React</span><span class="tech-tag">Node</span><span class="tech-tag">Express</span><span class="tech-tag">Vulnerability Audit</span>
+            </div>
+            <div class="proj-links">
+              <a href="https://github.com/SaiGaneshhtml/fullstack-security-audit" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+          </div>
+        </article>
+
         <article class="proj-card p1">
           <div class="proj-shot">
             <div class="fc-top"><span></span><span></span><span></span></div>
