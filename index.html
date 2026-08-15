@@ -1763,6 +1763,133 @@
       }
     }
 
+    /* =========================================================
+     7. CERTIFICATIONS
+  ========================================================= */
+    .certs {
+      padding: 120px 0;
+    }
+
+    .cert-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      margin-top: 8px;
+    }
+
+    .cert-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      position: relative;
+    }
+
+    .cert-card:hover {
+      transform: translateY(-6px) scale(1.01);
+      box-shadow: 0 24px 48px -16px rgba(11, 11, 12, 0.18);
+    }
+
+    .cert-card-top {
+      padding: 28px 28px 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 18px;
+    }
+
+    .cert-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--display);
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .cert-icon.acme {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    }
+
+    .cert-icon.udemy {
+      background: linear-gradient(135deg, #a435f0, #6d28d9);
+    }
+
+    .cert-details {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .cert-details h3 {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: -0.01em;
+    }
+
+    .cert-issuer {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+
+    .cert-id {
+      font-size: 0.72rem;
+      color: var(--ink-faint);
+      font-family: var(--body);
+      margin-top: 2px;
+    }
+
+    .cert-skills {
+      padding: 0 28px 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .cert-skill-tag {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--paper-2);
+      color: var(--ink-soft);
+      letter-spacing: 0.02em;
+    }
+
+    .cert-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 28px;
+      border-top: 1px solid var(--line);
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: var(--accent);
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .cert-link:hover {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .cert-link .arrow {
+      transition: transform 0.2s ease;
+    }
+
+    .cert-link:hover .arrow {
+      transform: translateX(4px);
+    }
+
+    /* ---- Mobile Responsive ---- */
     @media (max-width: 560px) {
       .wrap {
         padding: 0 20px;
@@ -1780,11 +1907,70 @@
       }
 
       .hero {
-        padding-top: 170px;
+        padding-top: 140px;
+      }
+
+      .hero h1 .name-line {
+        gap: min(3vw, 20px);
+        font-size: 0.22em;
+        margin-bottom: 16px;
+        perspective: 800px;
+      }
+
+      .hero h1 {
+        font-size: clamp(2.2rem, 12vw, 4rem);
+      }
+
+      .fan-stage {
+        height: 260px;
+      }
+
+      .fan-card {
+        width: 140px;
+        margin-left: -70px;
+        margin-top: -93px;
+      }
+
+      .avatar-mark {
+        width: 120px;
       }
 
       .skill-grid {
         grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .skill-card {
+        padding: 12px 14px;
+        gap: 10px;
+      }
+
+      .skill-mark {
+        width: 34px;
+        height: 34px;
+        font-size: 0.68rem;
+        border-radius: 7px;
+      }
+
+      .skill-name {
+        font-size: 0.82rem;
+      }
+
+      .level {
+        font-size: 0.58rem;
+      }
+
+      .stat-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .cert-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .contact-grid {
+        grid-template-columns: 1fr;
       }
 
       footer {
@@ -2314,6 +2500,64 @@
             </div>
           </a>
         </article>
+      </div>
+    </section>
+
+    <!-- CERTIFICATIONS -->
+    <section class="certs" id="certifications">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">Credentials</span>
+            <h2>Certifications</h2>
+          </div>
+          <p>Verified professional certifications from recognized platforms.</p>
+        </div>
+
+        <div class="cert-grid reveal">
+          <div class="cert-card">
+            <div class="cert-card-top">
+              <div class="cert-icon acme">AG</div>
+              <div class="cert-details">
+                <h3>Web Development</h3>
+                <span class="cert-issuer">Acmegrade</span>
+                <span class="cert-id">Credential ID: AGC2023051191</span>
+              </div>
+            </div>
+            <div class="cert-skills">
+              <span class="cert-skill-tag">HTML5</span>
+              <span class="cert-skill-tag">CSS3</span>
+              <span class="cert-skill-tag">JavaScript</span>
+              <span class="cert-skill-tag">Web Dev</span>
+            </div>
+            <a href="https://ibb.co/5t8YWbh" target="_blank" rel="noopener" class="cert-link">
+              <span>View Certificate</span>
+              <span class="arrow">→</span>
+            </a>
+          </div>
+
+          <div class="cert-card">
+            <div class="cert-card-top">
+              <div class="cert-icon udemy">U</div>
+              <div class="cert-details">
+                <h3>Full-Stack Web Development</h3>
+                <span class="cert-issuer">Udemy</span>
+                <span class="cert-id">Full-Stack Development, HTML5 +5 skills</span>
+              </div>
+            </div>
+            <div class="cert-skills">
+              <span class="cert-skill-tag">Full-Stack</span>
+              <span class="cert-skill-tag">React</span>
+              <span class="cert-skill-tag">Node.js</span>
+              <span class="cert-skill-tag">MongoDB</span>
+              <span class="cert-skill-tag">Express</span>
+            </div>
+            <a href="https://udemy-certificate.s3.amazonaws.com/pdf/UC-22b4816e-bea9-4466-bcd9-f2e2ab01c157.pdf" target="_blank" rel="noopener" class="cert-link">
+              <span>Show Credential</span>
+              <span class="arrow">→</span>
+            </a>
+          </div>
+        </div>
       </div>
     </section>
 
