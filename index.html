@@ -1168,7 +1168,7 @@
     }
 
     .p0 .proj-shot {
-      background: #111029 url('assets/security_audit.png') no-repeat center center;
+      background: #111029 url('assets/security_audit.svg') no-repeat center center;
       background-size: cover;
     }
 
@@ -1337,6 +1337,42 @@
       font-size: 0.92rem;
       margin-bottom: 16px;
       min-height: 42px;
+    }
+
+    .case {
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: var(--ink-soft);
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      border-left: 3px solid;
+      border-radius: var(--radius-sm);
+    }
+
+    .case strong {
+      display: block;
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .case-problem {
+      border-color: var(--warn);
+      background: #fff1ee;
+    }
+
+    .case-problem strong {
+      color: #c2321c;
+    }
+
+    .case-solution {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      margin-bottom: 16px;
+    }
+
+    .case-solution strong {
+      color: var(--accent);
     }
 
     .tech-tags {
@@ -2599,11 +2635,13 @@
             <div class="shot-inner">Security Audit</div>
           </div>
           <div class="proj-body">
-            <div class="proj-tag-eyebrow">Open source · Security</div>
+            <div class="proj-tag-eyebrow">Open source · Security monitoring</div>
             <h3>Full-Stack Security Audit</h3>
-            <p class="desc">A full-stack auditing platform to analyze codebase vulnerabilities, dependencies, and check endpoint security configurations.</p>
+            <p class="desc">See who did what in your app, when, and whether it worked.</p>
+            <div class="case case-problem"><strong>Problem</strong>When an account is misused, teams struggle to trace what happened and from where.</div>
+            <div class="case case-solution"><strong>Solution</strong>Sign-ups, logins, logouts and user changes are logged with IP address and result, for admins to filter in one dashboard.</div>
             <div class="tech-tags">
-              <span class="tech-tag">React</span><span class="tech-tag">Node</span><span class="tech-tag">Express</span><span class="tech-tag">Vulnerability Audit</span>
+              <span class="tech-tag">Angular 18</span><span class="tech-tag">Node.js</span><span class="tech-tag">Express</span><span class="tech-tag">MongoDB</span><span class="tech-tag">JWT + RBAC</span><span class="tech-tag">Docker</span>
             </div>
             <div class="proj-links">
               <a href="https://github.com/SaiGaneshhtml/fullstack-security-audit" target="_blank" rel="noopener">GitHub ↗</a>
