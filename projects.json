@@ -1,4 +1,25 @@
 {
-  "last_synced": "2026-12-23T11:50:30.734Z",
-  "projects": []
+  "last_synced": "2026-12-23T12:23:04.305Z",
+  "projects": [
+    {
+      "name": "5g-decoded",
+      "display_name": "5g Decoded",
+      "description": "Interactive 3D explainer of 5G technology — Three.js, glassmorphism, scroll-driven animations",
+      "homepage": "https://5g-decoded.netlify.app",
+      "github_url": "https://github.com/SaiGaneshhtml/5g-decoded",
+      "language": "HTML",
+      "topics": [
+        "3d",
+        "5g",
+        "css3",
+        "glassmorphism",
+        "javascript",
+        "open-ran",
+        "threejs",
+        "ui-ux"
+      ],
+      "stars": 0,
+      "updated_at": "2026-12-23T12:12:57Z"
+    }
+  ]
 }
