@@ -3202,6 +3202,56 @@
       });
 
     })();
+
+    /* ---- Auto-sync: inject projects from projects.json ---- */
+    (function() {
+      var moreCard = document.querySelector('.proj-card.p-more');
+      if (!moreCard) return;
+      var scrollContainer = document.querySelector('.proj-scroll');
+      if (!scrollContainer) return;
+
+      fetch('projects.json')
+        .then(function(r) { return r.ok ? r.json() : null; })
+        .then(function(data) {
+          if (!data || !data.projects || !data.projects.length) return;
+
+          data.projects.forEach(function(proj, i) {
+            var card = document.createElement('article');
+            card.className = 'proj-card p-auto p-auto-' + i;
+
+            var tags = (proj.topics && proj.topics.length)
+              ? proj.topics.map(function(t) {
+                  return '<span class="tech-tag">' + t.replace(/-/g, ' ').replace(/\b\w/g, function(c){ return c.toUpperCase(); }) + '</span>';
+                }).join('')
+              : (proj.language ? '<span class="tech-tag">' + proj.language + '</span>' : '');
+
+            var links = '<a href="' + proj.github_url + '" target="_blank" rel="noopener">GitHub ↗</a>';
+            if (proj.homepage) {
+              links += '<a href="' + proj.homepage + '" target="_blank" rel="noopener">Live ↗</a>';
+            }
+
+            card.innerHTML =
+              '<div class="proj-shot">' +
+                '<div class="fc-top"><span></span><span></span><span></span></div>' +
+                '<div class="shot-inner">' + proj.display_name + '</div>' +
+              '</div>' +
+              '<div class="proj-body">' +
+                '<div class="proj-tag-eyebrow">' + (proj.language || 'Project') + '</div>' +
+                '<h3>' + proj.display_name + '</h3>' +
+                '<p class="desc">' + (proj.description || '') + '</p>' +
+                '<div class="tech-tags">' + tags + '</div>' +
+                '<div class="proj-links">' + links + '</div>' +
+              '</div>';
+
+            scrollContainer.insertBefore(card, moreCard);
+          });
+
+          // Re-query cards for coverflow effect
+          projCards = document.querySelectorAll('.proj-card');
+          updateCoverflow();
+        })
+        .catch(function() { /* silent fail — manual cards still show */ });
+    })();
   </script>
 
 </body>
