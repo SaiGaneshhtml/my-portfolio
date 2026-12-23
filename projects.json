@@ -1,9 +1,9 @@
 {
-  "last_synced": "2026-12-23T12:23:04.305Z",
+  "last_synced": "2026-12-23T12:24:42.089Z",
   "projects": [
     {
       "name": "5g-decoded",
-      "display_name": "5g Decoded",
+      "display_name": "5G Decoded",
       "description": "Interactive 3D explainer of 5G technology — Three.js, glassmorphism, scroll-driven animations",
       "homepage": "https://5g-decoded.netlify.app",
       "github_url": "https://github.com/SaiGaneshhtml/5g-decoded",
