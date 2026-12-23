@@ -117,12 +117,18 @@ async function main() {
       continue;
     }
 
+    // Extract display name from README heading or repo name
+    const headingMatch = readme.match(/^#\s+(.+)$/m);
+    const displayName = headingMatch
+      ? headingMatch[1].replace(/\s*[—–-]\s*.+$/, '').trim()  // "5G Decoded — subtitle" → "5G Decoded"
+      : repo.name
+          .replace(/-/g, ' ')
+          .replace(/\b\w/g, c => c.toUpperCase());
+
     // Extract project info
     doneProjects.push({
       name: repo.name,
-      display_name: repo.name
-        .replace(/-/g, ' ')
-        .replace(/\b\w/g, c => c.toUpperCase()),
+      display_name: displayName,
       description: repo.description || '',
       homepage: repo.homepage || '',
       github_url: repo.html_url,
