@@ -1,0 +1,12 @@
+{
+  "name": "my-portfolio",
+  "private": true,
+  "scripts": {
+    "dev": "tailwindcss -i src/styles.css -o css/style.css --watch",
+    "build": "tailwindcss -i src/styles.css -o css/style.css --minify"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}

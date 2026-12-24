@@ -7,6 +7,12 @@
  *
  * Repos with "started" or "in-progress" are ignored.
  *
+ * Optional README comments fill in the rest of the portfolio card:
+ *   <!-- portfolio-problem: One sentence on the problem -->
+ *   <!-- portfolio-why: One sentence on why it was worth fixing -->
+ *   <!-- portfolio-solution: One or two sentences on how it was solved -->
+ *   <!-- portfolio-thumbnail: docs/screenshot.png -->
+ *
  * Each project entry includes:
  *   - name, description, homepage (live URL), html_url (GitHub link)
  *   - topics (used as skill tags on the portfolio card)
@@ -19,6 +25,17 @@ const https = require('https');
 const GITHUB_USER = 'SaiGaneshhtml';
 const OUTPUT_FILE = 'projects.json';
 const STATUS_REGEX = /<!--\s*portfolio-status:\s*(started|in-progress|done)\s*-->/i;
+
+function readmeField(readme, field) {
+  const match = readme.match(new RegExp(`<!--\\s*portfolio-${field}:\\s*([\\s\\S]*?)\\s*-->`, 'i'));
+  return match ? match[1].replace(/\s+/g, ' ') : '';
+}
+
+function thumbnailUrl(repo, readme) {
+  const path = readmeField(readme, 'thumbnail');
+  if (!path || /^https:\/\//i.test(path)) return path;
+  return `https://raw.githubusercontent.com/${GITHUB_USER}/${repo.name}/${repo.default_branch}/${path.replace(/^\.?\//, '')}`;
+}
 
 function fetch(url) {
   return new Promise((resolve, reject) => {
@@ -130,6 +147,10 @@ async function main() {
       name: repo.name,
       display_name: displayName,
       description: repo.description || '',
+      problem: readmeField(readme, 'problem'),
+      why: readmeField(readme, 'why'),
+      solution: readmeField(readme, 'solution'),
+      thumbnail: thumbnailUrl(repo, readme),
       homepage: repo.homepage || '',
       github_url: repo.html_url,
       language: repo.language || '',
