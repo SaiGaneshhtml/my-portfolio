@@ -45,7 +45,7 @@
   var stack = $('stack'), tools = $('layerTools'), playBtn = $('playBtn');
   var layerEls = Array.prototype.slice.call(stack.querySelectorAll('.layer'));
   var layerBtns = Array.prototype.slice.call(document.querySelectorAll('.layers [data-layer]'));
-  var turn = -1, paused = false, hovering = false, onScreen = true, timer = 0;
+  var turn = -1, tour = true, paused = false, hovering = false, onScreen = true, timer = 0;
   function openLayer(name) {
     var at = layerEls.findIndex(function (g) { return g.dataset.layer === name; });
     stack.classList.toggle('open', at >= 0);
@@ -59,19 +59,24 @@
       b.setAttribute('aria-pressed', String(on));
       if (!on) return;
       turn = i;
+      if (tour) return; /* the quick first lap is for the eyes; the words start after it */
       var plain = document.createElement('strong');
       plain.textContent = b.dataset.plain;
       tools.replaceChildren(plain, b.dataset.tools);
     });
   }
-  function next() { openLayer(layerBtns[(turn + 1) % layerBtns.length].dataset.layer); }
+  function next() {
+    if (tour && turn === layerBtns.length - 1) tour = false;
+    openLayer(layerBtns[(turn + 1) % layerBtns.length].dataset.layer);
+  }
   function schedule(wait) {
     clearTimeout(timer);
     if (paused || hovering || !onScreen || document.hidden) return;
-    timer = setTimeout(function () { next(); schedule(); }, wait || 2800);
+    timer = setTimeout(function () { next(); schedule(); }, wait || (tour ? 580 : 1900));
   }
   function setPaused(value) {
     paused = value;
+    tour = false;
     playBtn.classList.toggle('paused', paused);
     playBtn.setAttribute('aria-label', paused ? 'Play the animation' : 'Pause the animation');
     /* Read changes aloud only when the visitor made them. */
@@ -97,68 +102,147 @@
     if (e.pointerType !== 'mouse') return;
     var name = layerAt(e);
     hover(!!name);
-    if (name) openLayer(name);
+    if (name) { tour = false; openLayer(name); }
   });
   stack.addEventListener('pointerleave', function () { hover(false); });
   stack.addEventListener('click', function (e) { var name = layerAt(e); if (name) { setPaused(true); openLayer(name); } });
   document.addEventListener('visibilitychange', function () { schedule(); });
   new IntersectionObserver(function (entries) { onScreen = entries[0].isIntersecting; schedule(); }).observe(stack);
-  schedule(1800);
+  schedule(700);
 
-  /* ---- Project slider: native scrolling, with the cards either side turned in 3D ---- */
-  var slider = $('slider'), cardList = $('projectCards'), prevBtn = $('prevBtn'), nextBtn = $('nextBtn'), dots = $('dots');
-  var queued = false, now = -1;
-  function cards() { return Array.prototype.slice.call(cardList.children); }
-  function offset(card) { return card.offsetLeft + card.offsetWidth / 2 - slider.clientWidth / 2; }
-  function drawSlider() {
-    queued = false;
-    var all = cards(), small = slider.clientWidth < 760, best = 0, near = Infinity;
-    all.forEach(function (c, i) {
-      /* How many cards away from the middle. offsetLeft ignores transforms, so this cannot feed back. */
-      var d = (offset(c) - slider.scrollLeft) / c.offsetWidth, far = Math.abs(d), t = Math.min(far, 1);
-      if (far < near) { near = far; best = i; }
-      c.style.zIndex = 20 - Math.round(far * 2);
-/* The tilt is a pose that follows the visitor's own scrolling, so it stays on with reduced motion. */
-      c.firstElementChild.style.transform = 'perspective(1200px) translateX(' + (small ? 0 : -d * 15) + '%) translateZ(' +
-        -t * (small ? 50 : 150) + 'px) rotateY(' + Math.max(-1, Math.min(1, d)) * (small ? -18 : -36) + 'deg)';
-    });
-    if (best === now && dots.children.length === all.length) return;
-    now = best;
-    all.forEach(function (c, i) { c.classList.toggle('on', i === best); });
-    dots.replaceChildren.apply(dots, all.map(function (c, i) {
-      var s = document.createElement('span');
-      s.className = (c.className.match(/c-\w+/) || ['c-fe'])[0] + (i === best ? ' on' : '');
-      return s;
+  /* ---- Projects: a ring that never ends. Drag it, swipe it, or use the arrows ---- */
+  var slider = $('slider'), cardList = $('projectCards'), dots = $('dots');
+  var slides = [], pos = 0, goal = 0, front = -1, frame = 0, last = 0;
+  function mod(a, n) { return ((a % n) + n) % n; }
+  function readSlides() {
+    slides = Array.prototype.slice.call(cardList.children);
+    pos = goal = slides.findIndex(function (s) { return s.hasAttribute('data-start'); });
+    front = -1;
+    dots.replaceChildren.apply(dots, slides.map(function (s) {
+      var d = document.createElement('span');
+      d.className = (s.className.match(/c-\w+/) || ['c-fe'])[0];
+      return d;
     }));
-    prevBtn.disabled = best === 0;
-    nextBtn.disabled = best === all.length - 1;
+    drawRing();
   }
-  function queue() { if (!queued) { queued = true; requestAnimationFrame(drawSlider); } }
-  function goTo(i, instant) {
-    var c = cards()[i];
-    if (c) slider.scrollTo({ left: offset(c), behavior: instant || still.matches ? 'auto' : 'smooth' });
+  function drawRing() {
+    var n = slides.length, wide = slider.clientWidth, w = slides[0].offsetWidth, small = wide < 760;
+    var rx = small ? w * 1.5 : Math.min(Math.max(wide * 0.49, w * 1.45), 900), rz = small ? 260 : 500;
+    slides.forEach(function (s, i) {
+      /* Steps from the front, the short way round. */
+      var d = mod(i - pos + n / 2, n) - n / 2, far = Math.abs(d), angle = d * Math.PI * 2 / n;
+      var tilt = Math.max(-1, Math.min(1, d)) * (small ? -20 : -34) * Math.max(0, Math.cos(angle / 2));
+      s.style.transform = 'perspective(1300px) translate3d(' + (rx * Math.sin(angle)).toFixed(1) + 'px,0,' +
+        (-rz * (1 - Math.cos(angle))).toFixed(1) + 'px) rotateY(' + tilt.toFixed(2) + 'deg)';
+      s.style.zIndex = Math.round(100 + 100 * Math.cos(angle));
+      s.style.opacity = Math.max(0, Math.min(1, 1 + (2.6 - far))).toFixed(2);
+      s.style.pointerEvents = far > 2.5 ? 'none' : '';
+    });
+    var f = mod(Math.round(pos), n);
+    if (f === front) return;
+    front = f;
+    slides.forEach(function (s, i) { s.classList.toggle('on', i === f); });
+    Array.prototype.forEach.call(dots.children, function (d, i) { d.classList.toggle('on', i === f); });
   }
-  function startCard() { goTo(cards().findIndex(function (c) { return c.hasAttribute('data-start'); }), true); }
-  prevBtn.addEventListener('click', function () { goTo(now - 1); });
-  nextBtn.addEventListener('click', function () { goTo(now + 1); });
+  function spin(now) {
+    var dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    pos += (goal - pos) * (1 - Math.exp(-dt * 8));
+    if (Math.abs(goal - pos) < 0.001) { pos = goal; frame = 0; } else frame = requestAnimationFrame(spin);
+    drawRing();
+  }
+  function turnTo(to) {
+    goal = to;
+    if (still.matches) { pos = goal; drawRing(); return; }
+    if (!frame) { last = performance.now(); frame = requestAnimationFrame(spin); }
+  }
+  function hold() { cancelAnimationFrame(frame); frame = 0; }
+  /* Bring card i to the front, the short way round. */
+  function bring(i) { var n = slides.length; turnTo(Math.round(goal) + mod(i - Math.round(goal) + Math.floor(n / 2), n) - Math.floor(n / 2)); }
+  $('prevBtn').addEventListener('click', function () { turnTo(Math.round(goal) - 1); });
+  $('nextBtn').addEventListener('click', function () { turnTo(Math.round(goal) + 1); });
   slider.addEventListener('keydown', function (e) {
     if (e.target !== slider || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
     e.preventDefault();
-    goTo(now + (e.key === 'ArrowRight' ? 1 : -1));
+    turnTo(Math.round(goal) + (e.key === 'ArrowRight' ? 1 : -1));
   });
-  /* A click on a turned card brings it to the middle first. */
-  cardList.addEventListener('click', function (e) {
-    var i = cards().indexOf(e.target.closest('.slide'));
-    if (i >= 0 && i !== now) { e.preventDefault(); goTo(i); }
+
+  var drag = null, dragged = false;
+  function perCard() { return slides[0].offsetWidth * 0.85; }
+  slider.addEventListener('pointerdown', function (e) {
+    dragged = false;
+    if (e.button === 0) drag = { id: e.pointerId, x: e.clientX, from: pos, at: e.timeStamp, lastX: e.clientX, speed: 0 };
   });
-  /* A link reached by keyboard must be in view. */
+  slider.addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var dx = e.clientX - drag.x;
+    if (!dragged) {
+      if (Math.abs(dx) < 6) return;
+      dragged = true;
+      hold();
+      slider.setPointerCapture(e.pointerId);
+      slider.classList.add('dragging');
+    }
+    drag.speed = (e.clientX - drag.lastX) / Math.max(1, e.timeStamp - drag.at);
+    drag.lastX = e.clientX; drag.at = e.timeStamp;
+    pos = goal = drag.from - dx / perCard();
+    drawRing();
+  });
+  function drop(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var speed = e.timeStamp - drag.at > 90 ? 0 : drag.speed;
+    drag = null;
+    slider.classList.remove('dragging');
+    if (dragged) turnTo(Math.round(pos - Math.max(-2, Math.min(2, speed * 0.9))));
+  }
+  slider.addEventListener('pointerup', drop);
+  slider.addEventListener('pointercancel', drop);
+  slider.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  slider.addEventListener('click', function (e) {
+    if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; return; }
+    var i = slides.indexOf(e.target.closest('.slide'));
+    if (i >= 0 && i !== front) { e.preventDefault(); bring(i); }
+  }, true);
+  /* Sideways trackpad scrolling turns the ring; up and down still scrolls the page. */
+  var wheelRest = 0;
+  slider.addEventListener('wheel', function (e) {
+    var by = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX;
+    if (Math.abs(by) <= Math.abs(e.shiftKey ? 0 : e.deltaY)) return;
+    e.preventDefault();
+    hold();
+    pos = goal = pos + by * (e.deltaMode === 1 ? 24 : 1) / perCard();
+    drawRing();
+    clearTimeout(wheelRest);
+    wheelRest = setTimeout(function () { turnTo(Math.round(pos)); }, 110);
+  }, { passive: false });
   cardList.addEventListener('focusin', function (e) {
-    if (e.target.matches(':focus-visible')) goTo(cards().indexOf(e.target.closest('.slide')));
+    if (e.target.matches(':focus-visible')) bring(slides.indexOf(e.target.closest('.slide')));
   });
-  slider.addEventListener('scroll', queue, { passive: true });
-  window.addEventListener('resize', function () { goTo(now, true); queue(); });
-  startCard();
-  drawSlider();
+  window.addEventListener('resize', drawRing);
+  readSlides();
+
+  /* The ring spins into place the first time it is seen, so people know it turns. */
+  var entrance = false;
+  if (!still.matches) {
+    entrance = true;
+    new IntersectionObserver(function (entries, watcher) {
+      if (!entries[0].isIntersecting) return;
+      watcher.disconnect();
+      if (!entrance) return;
+      entrance = false;
+      if (!drag) { pos = goal - 4; turnTo(goal); }
+    }, { threshold: 0.25 }).observe(slider);
+  }
+
+  /* ---- Skills: pick a level to light it up ---- */
+  var skills = $('skills'), levelBtns = document.querySelectorAll('.level');
+  levelBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var on = b.getAttribute('aria-pressed') !== 'true';
+      levelBtns.forEach(function (x) { x.setAttribute('aria-pressed', String(on && x === b)); });
+      if (on) skills.dataset.level = b.dataset.level; else delete skills.dataset.level;
+    });
+  });
 
   /* ---- Finished repos from projects.json (kept current by the GitHub Action) ---- */
   function el(tag, cls, text) {
@@ -233,7 +317,7 @@
         cardList.insertBefore(projectCard(p), first);
         added = true;
       });
-      if (added) { now = -1; startCard(); queue(); }
+      if (added) readSlides();
     })
     .catch(function () { /* The projects written in the page still show. */ });
 
@@ -251,8 +335,8 @@
     if (!entries[0].isIntersecting) return;
     watcher.disconnect();
     bot.classList.add('built');
-    setTimeout(function () { act('wave'); }, 1100);
-    setTimeout(function () { act('blink'); }, 1900);
+    setTimeout(function () { act('wave'); }, 650);
+    setTimeout(function () { act('blink'); }, 1500);
   }, { threshold: 0.4 }).observe(bot);
 
   var eyes = bot.querySelector('.eyes'), lights = bot.querySelectorAll('.light');

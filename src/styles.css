@@ -296,7 +296,7 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
 .hero .btn.quiet:hover { border-color: var(--on-cobalt); }
 
 .stack { width: 100%; max-height: min(420px, 54svh); touch-action: pan-y; }
-.layer { transition: transform 600ms var(--ease), filter 600ms var(--ease); }
+.layer { transition: transform 380ms var(--ease), filter 380ms var(--ease); }
 .stack.open .layer:not(.lit) { filter: brightness(0.86); }
 .stack path { stroke: none; }
 .stack .b, .stack .t { fill: var(--f); }
@@ -342,25 +342,16 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
 .icon-btn:disabled { color: var(--ink-3); border-color: var(--line); background: transparent; cursor: default; }
 .icon-btn:active:not(:disabled) { transform: scale(0.96); }
 
-/* A native sideways scroller. main.js turns the cards either side of the middle in 3D. */
-.slider {
-  isolation: isolate;
-  container-type: inline-size;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-.slider::-webkit-scrollbar { display: none; }
+/* A ring of cards. main.js places every card around a circle, so it never ends.
+   Without scripts it stays a plain sideways scroller. */
+.slider { isolation: isolate; container-type: inline-size; overflow-x: auto; }
 .slider:focus-visible { outline-offset: -4px; }
-.cards {
-  --w: min(384px, 82cqi);
-  display: flex;
-  gap: var(--s-2);
-  width: max-content;
-  padding: var(--s-4) calc(50cqi - var(--w) / 2) var(--s-5);
-}
-.slide { position: relative; display: flex; flex: none; width: var(--w); scroll-snap-align: center; }
+.cards { --w: min(384px, 82cqi); display: flex; gap: var(--s-4); padding: var(--s-4) var(--gutter) var(--s-5); }
+.slide { position: relative; display: flex; flex: none; width: var(--w); }
+.js .slider { overflow: clip; touch-action: pan-y; cursor: grab; }
+.js .slider.dragging { cursor: grabbing; user-select: none; }
+.js .cards { display: grid; justify-content: center; }
+.js .slide { grid-area: 1 / 1; will-change: transform; }
 .card {
   display: flex;
   flex-direction: column;
@@ -421,13 +412,47 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
 
 /* ---------- Skills ---------- */
 .skills { background: var(--sheet); padding-block: var(--s-9); }
-.legend { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-5); color: var(--ink-2); font-size: var(--text-sm); }
-.legend li { display: flex; align-items: center; gap: var(--s-2); }
-.legend .chip { min-height: 28px; padding-inline: var(--s-3); font-size: var(--text-sm); }
-.legend .core { --c: var(--ink); --on-c: var(--paper); }
-.groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--s-8); margin-top: var(--s-7); }
-.group { padding-block: var(--s-5) var(--s-6); border-top: 1px solid var(--line-strong); }
-.group h3 { font-size: var(--text-lg); }
+.levels { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.level {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 56px;
+  padding: var(--s-2) var(--s-4);
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: var(--c);
+  color: var(--on-c);
+  font-size: var(--text-sm);
+  line-height: 1.3;
+  text-align: start;
+  transition: transform 140ms var(--ease), box-shadow 140ms var(--ease);
+}
+.level strong { display: block; font-size: 1rem; font-weight: 600; }
+.level b { font-size: 1.375rem; font-weight: 600; font-stretch: var(--wide); font-variant-numeric: tabular-nums; }
+.level.core { --c: var(--fe); --on-c: var(--white); }
+.level.proficient { --c: var(--be); --on-c: var(--on-colour); }
+.level.learning { --c: var(--data); --on-c: var(--on-colour); }
+.level:active { transform: scale(0.97); }
+.level[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 5px var(--ink); }
+.bars { display: flex; align-items: flex-end; gap: 3px; }
+.bars i { width: 5px; border-radius: 2px; background: currentColor; }
+.bars i:nth-child(1) { height: 8px; }
+.bars i:nth-child(2) { height: 14px; }
+.bars i:nth-child(3) { height: 20px; }
+.proficient .bars i:nth-child(3), .learning .bars i:nth-child(n + 2) { opacity: 0.28; }
+
+.groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); margin-top: var(--s-6); }
+.group {
+  position: relative;
+  overflow: hidden;
+  padding: 20px;
+  border-radius: 18px;
+  background: color-mix(in oklab, var(--c) 17%, var(--field));
+}
+.group::before { content: ""; position: absolute; inset: 0 0 0 58%; opacity: 0.08; color: var(--ink); background-image: var(--pat); background-size: var(--pat-size, 24px 24px); mask-image: linear-gradient(90deg, transparent, black); }
+.group > * { position: relative; }
+.group h3 { display: flex; align-items: center; gap: var(--s-3); font-size: var(--text-lg); }
 .chips { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-4); }
 .chip {
   display: inline-flex;
@@ -435,15 +460,19 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
   gap: var(--s-2);
   min-height: 40px;
   padding-inline: var(--s-4);
-  border: 1px solid transparent;
-  border-radius: var(--radius);
+  border: 2px solid var(--c);
+  border-radius: 10px;
   font-weight: 500;
   white-space: nowrap;
+  transition: transform 180ms var(--ease), background-color 180ms var(--ease), color 180ms var(--ease), opacity 180ms var(--ease);
 }
 .chip .ico { width: 18px; height: 18px; }
 .chip.core { background: var(--c); color: var(--on-c); }
-.chip.proficient { background: var(--field); border-color: var(--line-strong); }
-.chip.learning { border: 1px dashed var(--line-strong); color: var(--ink-2); }
+.chip.proficient { background: color-mix(in oklab, var(--c) 34%, var(--field)); }
+.chip.learning { border-style: dashed; background: var(--field); }
+.skills[data-level="core"] .chip:not(.core),
+.skills[data-level="proficient"] .chip:not(.proficient),
+.skills[data-level="learning"] .chip:not(.learning) { opacity: 0.22; }
 
 /* ---------- Experience ---------- */
 .exp { padding-block: var(--s-10) var(--s-9); }
@@ -599,26 +628,26 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
   .hero-actions { animation-delay: 120ms; }
   html { scroll-behavior: smooth; }
   .diagram .line { stroke-dasharray: 1; }
-  .js .slide.on .diagram .line { animation: draw 1400ms cubic-bezier(0.77, 0, 0.175, 1) backwards; }
+  .js .slide.on .diagram .line { animation: draw 900ms cubic-bezier(0.77, 0, 0.175, 1) backwards; }
   @keyframes draw { from { stroke-dashoffset: 1; } }
   /* The helper is put together piece by piece when it first comes into view. */
   .js .bot:not(.built) .part { opacity: 0; transform: translateY(-56px); }
-  .bot .part { transition: opacity 260ms var(--ease), transform 560ms cubic-bezier(0.23, 1, 0.32, 1); }
-  .bot .p-back { transition-delay: 220ms; }
-  .bot .p-body { transition-delay: 110ms; }
-  .bot .p-arm { transition-delay: 330ms; }
-  .bot .p-head { transition-delay: 440ms; }
+  .bot .part { transition: opacity 200ms var(--ease), transform 420ms cubic-bezier(0.23, 1, 0.32, 1); }
+  .bot .p-back { transition-delay: 130ms; }
+  .bot .p-body { transition-delay: 65ms; }
+  .bot .p-arm { transition-delay: 195ms; }
+  .bot .p-head { transition-delay: 260ms; }
   .bot.wave .p-arm { animation: wave 1100ms cubic-bezier(0.77, 0, 0.175, 1); }
   .bot.blink .eyes { animation: blink 220ms linear; }
   .bot.hop { animation: hop 700ms cubic-bezier(0.23, 1, 0.32, 1); }
   @keyframes wave { 0%, 100% { transform: rotate(0); } 25%, 65% { transform: rotate(74deg); } 45%, 85% { transform: rotate(38deg); } }
   @keyframes blink { 50% { transform: scaleY(0.1); } }
   @keyframes hop { 30% { transform: translateY(-26px); } 60% { transform: translateY(0); } 78% { transform: translateY(-8px); } }
-  .layer { animation: settle 700ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
-  .layer:nth-child(2) { animation-delay: 130ms; }
-  .layer:nth-child(3) { animation-delay: 260ms; }
-  .layer:nth-child(4) { animation-delay: 390ms; }
-  .layer:nth-child(5) { animation-delay: 520ms; }
+  .layer { animation: settle 460ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+  .layer:nth-child(2) { animation-delay: 60ms; }
+  .layer:nth-child(3) { animation-delay: 120ms; }
+  .layer:nth-child(4) { animation-delay: 180ms; }
+  .layer:nth-child(5) { animation-delay: 240ms; }
   @keyframes settle { from { opacity: 0; transform: translateY(-40px); } }
   @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
 }
@@ -626,11 +655,13 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   /* No movement: the layers take turns with a soft fade instead. */
-  .stack .layer { transition: filter 600ms linear !important; }
+  .stack .layer { transition: filter 300ms linear !important; }
   .stack.open .layer:not(.lit) { filter: brightness(0.72); }
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .chip:hover { transform: translateY(-3px) rotate(-1.5deg); background: var(--c); color: var(--on-c); }
+  .level:hover { transform: translateY(-2px); }
   .reach a:hover .tile { transform: rotate(-6deg); }
   #submitBtn:hover .ico { transform: translate(2px, -2px); }
 }
@@ -684,6 +715,8 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
   .layers button { padding-inline: var(--s-3); }
   .slide-btns { display: none; }
   .cards { padding-block: var(--s-5) var(--s-6); }
+  .level { flex: 1 1 100%; }
+  .level b { margin-left: auto; }
   .card-body { padding: var(--s-4); }
   .nums, .cert-grid, .form-row { grid-template-columns: minmax(0, 1fr); }
   .nums div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-3); padding-block: var(--s-4); }
