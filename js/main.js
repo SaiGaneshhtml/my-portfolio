@@ -375,11 +375,14 @@
     else if (e.target.id === 'fname') bubble.textContent = name ? 'Nice to meet you, ' + name : LINES.fname;
   });
 
-  $('copyEmail').addEventListener('click', function () {
-    var b = this;
-    function done(text) { b.textContent = text; setTimeout(function () { b.textContent = 'Copy'; }, 1800); }
-    if (!navigator.clipboard) { done('Can’t copy'); return; }
-    navigator.clipboard.writeText('saidinavahi42@gmail.com').then(function () { done('Copied'); }, function () { done('Can’t copy'); });
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    var rest = 0, label = b.getAttribute('aria-label');
+    function show(text, spoken) { b.textContent = text; b.setAttribute('aria-label', spoken); }
+    b.addEventListener('click', function () {
+      function done(text) { show(text, text); clearTimeout(rest); rest = setTimeout(function () { show('Copy', label); }, 1800); }
+      if (!navigator.clipboard) { done('Can’t copy'); return; }
+      navigator.clipboard.writeText(b.dataset.copy).then(function () { done('Copied'); }, function () { done('Can’t copy'); });
+    });
   });
 
   /* ---- Contact form (FormSubmit.co) ---- */

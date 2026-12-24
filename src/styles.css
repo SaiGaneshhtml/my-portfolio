@@ -804,3 +804,6 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
   .award .medal { right: 7%; bottom: 10px; width: 50px; }
   .crest { gap: 18px; } .crest .seal { width: 104px; height: 104px; } .crest .seal img { width: 88px; } .cap { width: 84px; } .crest b { font-size: 1.125rem; }
 }
+/* The copy buttons keep one width, so "Copied" never pushes the text beside it. */
+.reach button { width: 84px; padding-inline: 0; }
+@media (max-width: 520px) { .reach button { width: 62px; min-width: 0; font-size: 0.8125rem; } }
