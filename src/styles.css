@@ -519,13 +519,6 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
 
 /* ---------- Certifications ---------- */
 .certs { padding-block: var(--s-10); }
-.cert-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-5); margin-top: var(--s-6); }
-.cert-grid a { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 240px; overflow: hidden; padding: var(--s-6); border-radius: 16px; background: var(--c); color: var(--on-c); text-decoration: none; }
-.cert-grid a::before { content: ""; position: absolute; inset: 0 0 0 62%; opacity: 0.3; background-image: var(--pat); background-size: var(--pat-size, 24px 24px); }
-.cert-grid a > * { position: relative; max-width: 34ch; }
-.cert-grid p { margin-top: var(--s-2); }
-.cert-grid .see { margin-top: auto; padding-top: var(--s-5); font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; }
-.cert-grid .stack { width: auto; max-height: none; font-size: var(--text-sm); }
 
 /* ---------- Contact ---------- */
 .contact { background: var(--sheet); padding-block: var(--s-9); }
@@ -726,10 +719,9 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
   .level { flex: 1 1 100%; }
   .level b { margin-left: auto; }
   .card-body { padding: var(--s-4); }
-  .nums, .cert-grid, .form-row { grid-template-columns: minmax(0, 1fr); }
+  .nums, .form-row { grid-template-columns: minmax(0, 1fr); }
   .nums div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-3); padding-block: var(--s-4); }
   .nums dd { margin: 0; }
-  .cert-grid a { min-height: 0; padding: var(--s-5); }
   .build-side, .contact-form { padding: var(--s-5) var(--s-4); }
 }
 }
@@ -743,3 +735,32 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
   .repos li { grid-template-columns: minmax(0, 1fr) 148px; }
   .repo-text { grid-column: 1 / -1; }
 }
+/* Certificates and the degree. Claude Academy cards are warm ivory with the orange mark and a small chat. */
+.cert-art { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-3); height: 100%; }
+.cert-art span { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 14px; background: var(--white); color: var(--on-colour); font-weight: 700; box-shadow: 0 8px 18px -8px var(--shade); }
+.cert-art .ico { width: 34px; height: 34px; }
+.cap { position: absolute; inset: 14% 0; width: 100%; height: 72%; overflow: visible; }
+.cap .top { fill: var(--white); }
+.cap .base { fill: oklch(86% 0.06 268); }
+.cap .cord { fill: none; stroke: var(--data); stroke-width: 4; stroke-linejoin: round; }
+.cap circle { fill: var(--data); }
+.claude .thumb { --mark: #d97757; background: #f5f0e6; color: #29261f; }
+.claude .thumb::before { content: none; }
+.chat { display: flex; flex-direction: column; justify-content: center; gap: 12px; height: 100%; padding: 0 15%; font-size: 0.875rem; }
+.chat .ask { align-self: flex-end; padding: 7px 13px; border-radius: 12px; background: #e6dcc9; }
+.chat .reply { display: flex; gap: 12px; align-items: center; }
+.chat .ico { flex: none; width: 36px; height: 36px; color: var(--mark); }
+.chat .lines { display: grid; flex: 1; gap: 7px; }
+.chat .lines i { height: 6px; border-radius: 3px; background: #cfc3ab; }
+.chat .lines i:nth-child(2) { width: 84%; }
+.chat .lines i:nth-child(3) { width: 55%; }
+.chat .type { display: flex; justify-content: flex-end; padding: 6px; border: 1px solid #ddd1bb; border-radius: 12px; background: #fffdf9; }
+.chat .type b { width: 20px; height: 20px; border-radius: 6px; background: var(--mark); }
+@media (prefers-reduced-motion: no-preference) {
+  .slide.on .chat .ico { animation: think 6s ease-in-out infinite; }
+  .slide.on .chat .lines i { transform-origin: left; animation: write 6s ease-out infinite; }
+  .slide.on .chat .lines i:nth-child(2) { animation-delay: 0.25s; }
+  .slide.on .chat .lines i:nth-child(3) { animation-delay: 0.5s; }
+}
+@keyframes think { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(90deg); } }
+@keyframes write { 0% { transform: scaleX(0); } 16%, 94% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }

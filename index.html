@@ -358,15 +358,81 @@
     </section>
 
     <section class="certs" id="certifications">
-      <div class="wrap">
-        <h2>Certifications</h2>
-        <ul class="cert-grid">
-          <li class="c-ai"><a href="https://academy.claude.com/verify/9d10c92c0f5166aaf3b046d48da3726f" target="_blank" rel="noopener"><h3>Claude Code in Action</h3><p>Claude Academy by Anthropic, December 2026</p><p class="stack">Agentic coding, hooks, GitHub Actions, plugins</p><span class="see">View verified badge</span></a></li>
-          <li class="c-ops"><a href="https://academy.claude.com/verify/71aa8810ffd3de4887fde5443ed02711" target="_blank" rel="noopener"><h3>Claude 101</h3><p>Claude Academy by Anthropic, December 2026</p><p class="stack">Prompting, projects, artifacts, skills, connected tools</p><span class="see">View verified badge</span></a></li>
-          <li class="c-be"><a href="https://udemy-certificate.s3.amazonaws.com/pdf/UC-22b4816e-bea9-4466-bcd9-f2e2ab01c157.pdf" target="_blank" rel="noopener"><h3>Full-Stack Web Development</h3><p>Udemy</p><p class="stack">React, Node.js, MongoDB, Express, HTML5</p><span class="see">View certificate</span></a></li>
-          <li class="c-data"><a href="https://ibb.co/5t8YWbh" target="_blank" rel="noopener"><h3>Web Development</h3><p>Acmegrade, credential ID AGC2023051191</p><p class="stack">HTML5, CSS3, JavaScript</p><span class="see">View certificate</span></a></li>
+      <div class="wrap flex items-end justify-between gap-6">
+        <div>
+          <h2>Certifications and education</h2>
+          <p class="mt-1 text-ink-2">Open any badge or certificate to check it.</p>
+        </div>
+        <div class="slide-btns">
+          <button class="icon-btn edged" id="certPrev" type="button" aria-label="Previous certificate" aria-controls="certCards"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+          <button class="icon-btn edged" id="certNext" type="button" aria-label="Next certificate" aria-controls="certCards"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+      <div class="slider" id="certSlider" role="region" aria-roledescription="carousel" aria-label="Certifications and education, turn the ring with the arrow keys" tabindex="0">
+        <ul class="cards" id="certCards">
+          <li class="slide claude c-ai" data-start>
+            <article class="card">
+            <div class="thumb"><div class="chat" aria-hidden="true"><span class="ask">Review my pull request</span><span class="reply"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-claude"/></svg><span class="lines"><i></i><i></i><i></i></span></span><span class="type"><b></b></span></div></div>
+            <div class="card-body">
+              <h3>Claude Code in Action</h3>
+              <p class="kind">Claude Academy by Anthropic</p>
+              <dl class="case"><div><dt>Issued</dt><dd>December 2026</dd></div></dl>
+              <ul class="tags" aria-label="Covers"><li>Agentic coding</li><li>Hooks</li><li>GitHub Actions</li><li>Plugins</li></ul>
+              <div class="acts"><a class="act solid" href="https://academy.claude.com/verify/9d10c92c0f5166aaf3b046d48da3726f" target="_blank" rel="noopener"><span>View verified badge</span><span class="sr"> for Claude Code in Action</span></a></div>
+            </div>
+            </article>
+          </li>
+          <li class="slide claude c-data">
+            <article class="card">
+            <div class="thumb"><div class="chat" aria-hidden="true"><span class="ask">Help me plan my week</span><span class="reply"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-claude"/></svg><span class="lines"><i></i><i></i><i></i></span></span><span class="type"><b></b></span></div></div>
+            <div class="card-body">
+              <h3>Claude 101</h3>
+              <p class="kind">Claude Academy by Anthropic</p>
+              <dl class="case"><div><dt>Issued</dt><dd>December 2026</dd></div></dl>
+              <ul class="tags" aria-label="Covers"><li>Prompting</li><li>Projects</li><li>Artifacts</li><li>Skills</li></ul>
+              <div class="acts"><a class="act solid" href="https://academy.claude.com/verify/71aa8810ffd3de4887fde5443ed02711" target="_blank" rel="noopener"><span>View verified badge</span><span class="sr"> for Claude 101</span></a></div>
+            </div>
+            </article>
+          </li>
+          <li class="slide c-be">
+            <article class="card">
+            <div class="thumb"><div class="cert-art" aria-hidden="true"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-react"/></svg></span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-nodedotjs"/></svg></span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mongodb"/></svg></span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-express"/></svg></span></div></div>
+            <div class="card-body">
+              <h3>Full-Stack Web Development</h3>
+              <p class="kind">Udemy</p>
+              <dl class="case"><div><dt>Issued</dt><dd>September 2025</dd></div></dl>
+              <ul class="tags" aria-label="Covers"><li>React</li><li>Node.js</li><li>MongoDB</li><li>Express</li><li>HTML5</li></ul>
+              <div class="acts"><a class="act solid" href="https://udemy-certificate.s3.amazonaws.com/pdf/UC-22b4816e-bea9-4466-bcd9-f2e2ab01c157.pdf" target="_blank" rel="noopener"><span>View certificate</span><span class="sr"> for Full-Stack Web Development</span></a></div>
+            </div>
+            </article>
+          </li>
+          <li class="slide c-fe">
+            <article class="card">
+            <div class="thumb"><svg class="cap" viewBox="0 0 160 100" aria-hidden="true"><path class="base" d="M44 50v24c0 9 16 16 36 16s36-7 36-16V50L80 66Z"/><path class="top" d="M80 12 12 42l68 30 68-30Z"/><path class="cord" d="M80 42l52 12v22"/><circle cx="132" cy="80" r="6"/></svg></div>
+            <div class="card-body">
+              <h3>B.Tech, Computer Science</h3>
+              <p class="kind">Pallavi Engineering College, JNTU Hyderabad</p>
+              <dl class="case"><div><dt>Studied</dt><dd>2019 to 2023</dd></div></dl>
+              <ul class="tags" aria-label="Covers"><li>Computer Science</li><li>Engineering</li></ul>
+              <div class="acts"><span class="note">Degree completed</span></div>
+            </div>
+            </article>
+          </li>
+          <li class="slide c-data">
+            <article class="card">
+            <div class="thumb"><div class="cert-art" aria-hidden="true"><span>HTML</span><span>CSS</span><span>JS</span></div></div>
+            <div class="card-body">
+              <h3>Web Development</h3>
+              <p class="kind">Acmegrade</p>
+              <dl class="case"><div><dt>Issued</dt><dd>June 2023</dd></div><div><dt>ID</dt><dd>AGC2023051191</dd></div></dl>
+              <ul class="tags" aria-label="Covers"><li>HTML5</li><li>CSS3</li><li>JavaScript</li></ul>
+              <div class="acts"><a class="act solid" href="https://ibb.co/5t8YWbh" target="_blank" rel="noopener"><span>View certificate</span><span class="sr"> for Web Development</span></a></div>
+            </div>
+            </article>
+          </li>
         </ul>
       </div>
+      <div class="dots" id="certDots" aria-hidden="true"></div>
     </section>
 
     <section class="contact" id="contact">

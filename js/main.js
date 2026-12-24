@@ -110,129 +110,134 @@
   new IntersectionObserver(function (entries) { onScreen = entries[0].isIntersecting; schedule(); }).observe(stack);
   schedule(700);
 
-  /* ---- Projects: a ring that never ends. Drag it, swipe it, or use the arrows ---- */
-  var slider = $('slider'), cardList = $('projectCards'), dots = $('dots');
-  var slides = [], pos = 0, goal = 0, front = -1, frame = 0, last = 0;
-  function mod(a, n) { return ((a % n) + n) % n; }
-  function readSlides() {
-    slides = Array.prototype.slice.call(cardList.children);
-    pos = goal = slides.findIndex(function (s) { return s.hasAttribute('data-start'); });
-    front = -1;
-    dots.replaceChildren.apply(dots, slides.map(function (s) {
-      var d = document.createElement('span');
-      d.className = (s.className.match(/c-\w+/) || ['c-fe'])[0];
-      return d;
-    }));
-    drawRing();
-  }
-  function drawRing() {
-    var n = slides.length, wide = slider.clientWidth, w = slides[0].offsetWidth, small = wide < 760;
-    var rx = small ? w * 1.5 : Math.min(Math.max(wide * 0.49, w * 1.45), 900), rz = small ? 260 : 500;
-    slides.forEach(function (s, i) {
-      /* Steps from the front, the short way round. */
-      var d = mod(i - pos + n / 2, n) - n / 2, far = Math.abs(d), angle = d * Math.PI * 2 / n;
-      var tilt = Math.max(-1, Math.min(1, d)) * (small ? -20 : -34) * Math.max(0, Math.cos(angle / 2));
-      s.style.transform = 'perspective(1300px) translate3d(' + (rx * Math.sin(angle)).toFixed(1) + 'px,0,' +
-        (-rz * (1 - Math.cos(angle))).toFixed(1) + 'px) rotateY(' + tilt.toFixed(2) + 'deg)';
-      s.style.zIndex = Math.round(100 + 100 * Math.cos(angle));
-      s.style.opacity = Math.max(0, Math.min(1, 1 + (2.6 - far))).toFixed(2);
-      s.style.pointerEvents = far > 2.5 ? 'none' : '';
-    });
-    var f = mod(Math.round(pos), n);
-    if (f === front) return;
-    front = f;
-    slides.forEach(function (s, i) { s.classList.toggle('on', i === f); });
-    Array.prototype.forEach.call(dots.children, function (d, i) { d.classList.toggle('on', i === f); });
-  }
-  function spin(now) {
-    var dt = Math.min(0.05, (now - last) / 1000);
-    last = now;
-    pos += (goal - pos) * (1 - Math.exp(-dt * 8));
-    if (Math.abs(goal - pos) < 0.001) { pos = goal; frame = 0; } else frame = requestAnimationFrame(spin);
-    drawRing();
-  }
-  function turnTo(to) {
-    goal = to;
-    if (still.matches) { pos = goal; drawRing(); return; }
-    if (!frame) { last = performance.now(); frame = requestAnimationFrame(spin); }
-  }
-  function hold() { cancelAnimationFrame(frame); frame = 0; }
-  /* Bring card i to the front, the short way round. */
-  function bring(i) { var n = slides.length; turnTo(Math.round(goal) + mod(i - Math.round(goal) + Math.floor(n / 2), n) - Math.floor(n / 2)); }
-  $('prevBtn').addEventListener('click', function () { turnTo(Math.round(goal) - 1); });
-  $('nextBtn').addEventListener('click', function () { turnTo(Math.round(goal) + 1); });
-  slider.addEventListener('keydown', function (e) {
-    if (e.target !== slider || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
-    e.preventDefault();
-    turnTo(Math.round(goal) + (e.key === 'ArrowRight' ? 1 : -1));
-  });
-
-  var drag = null, dragged = false;
-  function perCard() { return slides[0].offsetWidth * 0.85; }
-  slider.addEventListener('pointerdown', function (e) {
-    dragged = false;
-    if (e.button === 0) drag = { id: e.pointerId, x: e.clientX, from: pos, at: e.timeStamp, lastX: e.clientX, speed: 0 };
-  });
-  slider.addEventListener('pointermove', function (e) {
-    if (!drag || e.pointerId !== drag.id) return;
-    var dx = e.clientX - drag.x;
-    if (!dragged) {
-      if (Math.abs(dx) < 6) return;
-      dragged = true;
-      hold();
-      slider.setPointerCapture(e.pointerId);
-      slider.classList.add('dragging');
+  /* ---- Projects and certifications: a ring that never ends. Drag it, swipe it, or use the arrows ---- */
+  function makeRing(slider, cardList, dots, prevBtn, nextBtn) {
+    var slides = [], pos = 0, goal = 0, front = -1, frame = 0, last = 0;
+    function mod(a, n) { return ((a % n) + n) % n; }
+    function readSlides() {
+      slides = Array.prototype.slice.call(cardList.children);
+      pos = goal = Math.max(0, slides.findIndex(function (s) { return s.hasAttribute('data-start'); }));
+      front = -1;
+      dots.replaceChildren.apply(dots, slides.map(function (s) {
+        var d = document.createElement('span');
+        d.className = (s.className.match(/c-\w+/) || ['c-fe'])[0];
+        return d;
+      }));
+      drawRing();
     }
-    drag.speed = (e.clientX - drag.lastX) / Math.max(1, e.timeStamp - drag.at);
-    drag.lastX = e.clientX; drag.at = e.timeStamp;
-    pos = goal = drag.from - dx / perCard();
-    drawRing();
-  });
-  function drop(e) {
-    if (!drag || e.pointerId !== drag.id) return;
-    var speed = e.timeStamp - drag.at > 90 ? 0 : drag.speed;
-    drag = null;
-    slider.classList.remove('dragging');
-    if (dragged) turnTo(Math.round(pos - Math.max(-2, Math.min(2, speed * 0.9))));
-  }
-  slider.addEventListener('pointerup', drop);
-  slider.addEventListener('pointercancel', drop);
-  slider.addEventListener('dragstart', function (e) { e.preventDefault(); });
-  slider.addEventListener('click', function (e) {
-    if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; return; }
-    var i = slides.indexOf(e.target.closest('.slide'));
-    if (i >= 0 && i !== front) { e.preventDefault(); bring(i); }
-  }, true);
-  /* Sideways trackpad scrolling turns the ring; up and down still scrolls the page. */
-  var wheelRest = 0;
-  slider.addEventListener('wheel', function (e) {
-    var by = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX;
-    if (Math.abs(by) <= Math.abs(e.shiftKey ? 0 : e.deltaY)) return;
-    e.preventDefault();
-    hold();
-    pos = goal = pos + by * (e.deltaMode === 1 ? 24 : 1) / perCard();
-    drawRing();
-    clearTimeout(wheelRest);
-    wheelRest = setTimeout(function () { turnTo(Math.round(pos)); }, 110);
-  }, { passive: false });
-  cardList.addEventListener('focusin', function (e) {
-    if (e.target.matches(':focus-visible')) bring(slides.indexOf(e.target.closest('.slide')));
-  });
-  window.addEventListener('resize', drawRing);
-  readSlides();
+    function drawRing() {
+      var n = slides.length, wide = slider.clientWidth, w = slides[0].offsetWidth, small = wide < 760;
+      var rx = small ? w * 1.5 : Math.min(Math.max(wide * 0.49, w * 1.45), 900), rz = small ? 260 : 500;
+      slides.forEach(function (s, i) {
+        /* Steps from the front, the short way round. A short ring fades where its two ends meet. */
+        var d = mod(i - pos + n / 2, n) - n / 2, far = Math.abs(d), angle = d * Math.PI * 2 / Math.max(n, 10);
+        var tilt = Math.max(-1, Math.min(1, d)) * (small ? -20 : -34) * Math.max(0, Math.cos(angle / 2));
+        s.style.transform = 'perspective(1300px) translate3d(' + (rx * Math.sin(angle)).toFixed(1) + 'px,0,' +
+          (-rz * (1 - Math.cos(angle))).toFixed(1) + 'px) rotateY(' + tilt.toFixed(2) + 'deg)';
+        s.style.zIndex = Math.round(100 + 100 * Math.cos(angle));
+        s.style.opacity = Math.max(0, Math.min(1, 1 + (2.6 - far), (n / 2 - far) * 2)).toFixed(2);
+        s.style.pointerEvents = far > 2.5 ? 'none' : '';
+      });
+      var f = mod(Math.round(pos), n);
+      if (f === front) return;
+      front = f;
+      slides.forEach(function (s, i) { s.classList.toggle('on', i === f); });
+      Array.prototype.forEach.call(dots.children, function (d, i) { d.classList.toggle('on', i === f); });
+    }
+    function spin(now) {
+      var dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      pos += (goal - pos) * (1 - Math.exp(-dt * 8));
+      if (Math.abs(goal - pos) < 0.001) { pos = goal; frame = 0; } else frame = requestAnimationFrame(spin);
+      drawRing();
+    }
+    function turnTo(to) {
+      goal = to;
+      if (still.matches) { pos = goal; drawRing(); return; }
+      if (!frame) { last = performance.now(); frame = requestAnimationFrame(spin); }
+    }
+    function hold() { cancelAnimationFrame(frame); frame = 0; }
+    /* Bring card i to the front, the short way round. */
+    function bring(i) { var n = slides.length; turnTo(Math.round(goal) + mod(i - Math.round(goal) + Math.floor(n / 2), n) - Math.floor(n / 2)); }
+    prevBtn.addEventListener('click', function () { turnTo(Math.round(goal) - 1); });
+    nextBtn.addEventListener('click', function () { turnTo(Math.round(goal) + 1); });
+    slider.addEventListener('keydown', function (e) {
+      if (e.target !== slider || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+      e.preventDefault();
+      turnTo(Math.round(goal) + (e.key === 'ArrowRight' ? 1 : -1));
+    });
 
-  /* The ring spins into place the first time it is seen, so people know it turns. */
-  var entrance = false;
-  if (!still.matches) {
-    entrance = true;
-    new IntersectionObserver(function (entries, watcher) {
-      if (!entries[0].isIntersecting) return;
-      watcher.disconnect();
-      if (!entrance) return;
-      entrance = false;
-      if (!drag) { pos = goal - 4; turnTo(goal); }
-    }, { threshold: 0.25 }).observe(slider);
+    var drag = null, dragged = false;
+    function perCard() { return slides[0].offsetWidth * 0.85; }
+    slider.addEventListener('pointerdown', function (e) {
+      dragged = false;
+      if (e.button === 0) drag = { id: e.pointerId, x: e.clientX, from: pos, at: e.timeStamp, lastX: e.clientX, speed: 0 };
+    });
+    slider.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var dx = e.clientX - drag.x;
+      if (!dragged) {
+        if (Math.abs(dx) < 6) return;
+        dragged = true;
+        hold();
+        slider.setPointerCapture(e.pointerId);
+        slider.classList.add('dragging');
+      }
+      drag.speed = (e.clientX - drag.lastX) / Math.max(1, e.timeStamp - drag.at);
+      drag.lastX = e.clientX; drag.at = e.timeStamp;
+      pos = goal = drag.from - dx / perCard();
+      drawRing();
+    });
+    function drop(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var speed = e.timeStamp - drag.at > 90 ? 0 : drag.speed;
+      drag = null;
+      slider.classList.remove('dragging');
+      if (dragged) turnTo(Math.round(pos - Math.max(-2, Math.min(2, speed * 0.9))));
+    }
+    slider.addEventListener('pointerup', drop);
+    slider.addEventListener('pointercancel', drop);
+    slider.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    slider.addEventListener('click', function (e) {
+      if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; return; }
+      var i = slides.indexOf(e.target.closest('.slide'));
+      if (i >= 0 && i !== front) { e.preventDefault(); bring(i); }
+    }, true);
+    /* Sideways trackpad scrolling turns the ring; up and down still scrolls the page. */
+    var wheelRest = 0;
+    slider.addEventListener('wheel', function (e) {
+      var by = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX;
+      if (Math.abs(by) <= Math.abs(e.shiftKey ? 0 : e.deltaY)) return;
+      e.preventDefault();
+      hold();
+      pos = goal = pos + by * (e.deltaMode === 1 ? 24 : 1) / perCard();
+      drawRing();
+      clearTimeout(wheelRest);
+      wheelRest = setTimeout(function () { turnTo(Math.round(pos)); }, 110);
+    }, { passive: false });
+    cardList.addEventListener('focusin', function (e) {
+      if (e.target.matches(':focus-visible')) bring(slides.indexOf(e.target.closest('.slide')));
+    });
+    window.addEventListener('resize', drawRing);
+    readSlides();
+
+    /* The ring spins into place the first time it is seen, so people know it turns. */
+    var entrance = false;
+    if (!still.matches) {
+      entrance = true;
+      new IntersectionObserver(function (entries, watcher) {
+        if (!entries[0].isIntersecting) return;
+        watcher.disconnect();
+        if (!entrance) return;
+        entrance = false;
+        if (!drag) { pos = goal - 4; turnTo(goal); }
+      }, { threshold: 0.25 }).observe(slider);
+    }
+    return readSlides;
   }
+  var cardList = $('projectCards');
+  var readSlides = makeRing($('slider'), cardList, $('dots'), $('prevBtn'), $('nextBtn'));
+  makeRing($('certSlider'), $('certCards'), $('certDots'), $('certPrev'), $('certNext'));
 
   /* ---- Skills: pick a level to light it up ---- */
   var skills = $('skills'), levelBtns = document.querySelectorAll('.level');
