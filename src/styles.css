@@ -736,9 +736,6 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
   .repo-text { grid-column: 1 / -1; }
 }
 /* Certificates and the degree. Claude Academy cards are warm ivory with the orange mark and a small chat. */
-.cert-art { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-3); height: 100%; }
-.cert-art span { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 14px; background: var(--white); color: var(--on-colour); font-weight: 700; box-shadow: 0 8px 18px -8px var(--shade); }
-.cert-art .ico { width: 34px; height: 34px; }
 .cap { position: absolute; inset: 14% 0; width: 100%; height: 72%; overflow: visible; }
 .cap .top { fill: var(--white); }
 .cap .base { fill: oklch(86% 0.06 268); }
@@ -764,3 +761,42 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
 }
 @keyframes think { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(90deg); } }
 @keyframes write { 0% { transform: scaleX(0); } 16%, 94% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+/* Udemy: a finished course in its player, in Udemy's black and purple. */
+.udemy .thumb { background: #1c1d1f; color: #fff; }
+.udemy .thumb::before, .acme .thumb::before { content: none; }
+.course { display: grid; grid-template-columns: 1.55fr 1fr; gap: 14px; height: 100%; padding: 18px; }
+.course .video { position: relative; display: grid; place-items: center; overflow: hidden; border-radius: 10px; background: linear-gradient(135deg, #5022c3, #a435f0); }
+.course .brand { position: absolute; top: 10px; left: 12px; display: flex; align-items: center; gap: 5px; font-size: 0.9375rem; font-weight: 700; }
+.course .brand .ico { width: 16px; height: 16px; }
+.course .play { display: grid; place-items: center; width: 48px; height: 48px; margin-top: 10px; border-radius: 50%; background: #fff; color: #5022c3; }
+.course .play svg { width: 26px; height: 26px; fill: currentColor; }
+.course .bar { position: absolute; inset: auto 12px 12px; height: 5px; border-radius: 3px; background: rgb(255 255 255 / 0.3); }
+.course .bar i { display: block; height: 100%; border-radius: 3px; background: #fff; transform-origin: left; }
+.course ul { display: grid; align-content: center; gap: 9px; font-size: 0.8125rem; font-weight: 600; }
+.course li { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+.course li svg { flex: none; width: 17px; height: 17px; padding: 2px; border-radius: 4px; background: #a435f0; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+/* Acmegrade: the navy to bright blue and the falling lines of the real certificate. */
+.acme .thumb { background: linear-gradient(180deg, #131a6b, #1b4fae 55%, #45b9e6); color: #fff; }
+.award { position: relative; height: 100%; padding: 20px 22px; }
+.award .name { position: relative; font-size: 1.375rem; font-weight: 700; }
+.award .tiles { position: absolute; bottom: 20px; left: 22px; display: flex; gap: 8px; }
+.award .tiles b { padding: 5px 10px; border-radius: 8px; background: #fff; color: #131a6b; font-size: 0.8125rem; }
+.award .medal { position: absolute; right: 13%; bottom: 14px; width: 68px; }
+.medal circle { fill: #fff; } .medal .tail { fill: #bfe9fa; } .medal .star { fill: #1b4fae; }
+.award .rain { position: absolute; inset: 0 7% auto auto; display: flex; gap: 14px; height: 60%; }
+.award .rain i { width: 3px; height: 70%; border-radius: 2px; background: linear-gradient(#2f7fd0, #a9e6fb); transform-origin: top; }
+.award .rain i:nth-child(2) { height: 95%; } .award .rain i:nth-child(3) { height: 60%; } .award .rain i:nth-child(4) { height: 82%; } .award .rain i:nth-child(5) { height: 100%; } .award .rain i:nth-child(6) { height: 55%; }
+/* The degree */
+.degree .cap { inset: 8% 0 auto; height: 60%; }
+.degree .uni { position: absolute; inset: auto 0 10px; text-align: center; font-size: 1.375rem; font-weight: 700; font-stretch: var(--wide); letter-spacing: 0.04em; }
+@media (prefers-reduced-motion: no-preference) {
+  .slide.on .course .bar i { animation: write 6s ease-out infinite; }
+  .slide.on .rain i { animation: rain 3.2s ease-in-out infinite alternate; }
+  .slide.on .rain i:nth-child(even) { animation-delay: -1.6s; }
+}
+@keyframes rain { from { transform: scaleY(0.55); } to { transform: scaleY(1); } }
+@media (max-width: 480px) {
+  .course { gap: 10px; padding: 12px; } .course ul { gap: 6px; } .course .play { width: 38px; height: 38px; }
+  .award { padding: 14px 16px; } .award .tiles { bottom: 14px; left: 16px; gap: 6px; } .award .tiles b { padding: 4px 7px; font-size: 0.75rem; }
+  .award .medal { right: 7%; bottom: 10px; width: 50px; }
+}
