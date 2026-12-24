@@ -12,7 +12,7 @@
   var nav = $('siteNav');
   new IntersectionObserver(function (entries) {
     nav.classList.toggle('on-hero', entries[0].isIntersecting);
-  }, { rootMargin: '-72px 0px 0px 0px' }).observe($('hero'));
+  }, { rootMargin: '-64px 0px 0px 0px' }).observe($('hero'));
 
   /* ---- Mobile menu ---- */
   var menuBtn = $('menuBtn'), navLinks = $('navLinks');
@@ -40,28 +40,47 @@
     save(localStorage, 'sg_theme', next);
   });
 
-  /* ---- Hero artwork: picking a layer opens the stack above it ---- */
-  var stack = $('stack'), layerEls = stack.querySelectorAll('.layer'), layerBtns = document.querySelectorAll('.layers button');
-  var tools = $('layerTools'), hint = tools.textContent, picked = '';
+  /* ---- Hero artwork: the layers take turns opening by themselves, and visitors can take over ---- */
+  var still = matchMedia('(prefers-reduced-motion: reduce)');
+  var stack = $('stack'), tools = $('layerTools'), playBtn = $('playBtn');
+  var layerEls = Array.prototype.slice.call(stack.querySelectorAll('.layer'));
+  var layerBtns = Array.prototype.slice.call(document.querySelectorAll('.layers [data-layer]'));
+  var turn = -1, paused = false, hovering = false, onScreen = true, timer = 0;
   function openLayer(name) {
-    var at = -1;
-    layerEls.forEach(function (g, i) { if (g.dataset.layer === name) at = i; });
+    var at = layerEls.findIndex(function (g) { return g.dataset.layer === name; });
+    stack.classList.toggle('open', at >= 0);
     layerEls.forEach(function (g, i) {
-      /* Layers above rise, layers below sink a little, so the chosen one stands clear. */
-      g.style.transform = at < 0 || i === at ? '' : 'translateY(' + (i > at ? -22 : 8) + 'px)';
+      g.classList.toggle('lit', i === at);
+      /* Layers above rise and layers below sink, so the chosen one stands clear. */
+      g.style.transform = at < 0 || i === at || still.matches ? '' : 'translateY(' + (i > at ? -24 : 8) + 'px)';
     });
-    tools.textContent = hint;
-    layerBtns.forEach(function (b) {
+    layerBtns.forEach(function (b, i) {
       var on = b.dataset.layer === name;
       b.setAttribute('aria-pressed', String(on));
-      if (on) tools.textContent = b.dataset.tools;
+      if (!on) return;
+      turn = i;
+      var plain = document.createElement('strong');
+      plain.textContent = b.dataset.plain;
+      tools.replaceChildren(plain, b.dataset.tools);
     });
   }
+  function next() { openLayer(layerBtns[(turn + 1) % layerBtns.length].dataset.layer); }
+  function schedule(wait) {
+    clearTimeout(timer);
+    if (paused || hovering || !onScreen || document.hidden) return;
+    timer = setTimeout(function () { next(); schedule(); }, wait || 2800);
+  }
+  function setPaused(value) {
+    paused = value;
+    playBtn.classList.toggle('paused', paused);
+    playBtn.setAttribute('aria-label', paused ? 'Play the animation' : 'Pause the animation');
+    /* Read changes aloud only when the visitor made them. */
+    tools.setAttribute('aria-live', paused ? 'polite' : 'off');
+    schedule(400);
+  }
+  playBtn.addEventListener('click', function () { setPaused(!paused); });
   layerBtns.forEach(function (b) {
-    b.addEventListener('click', function () {
-      picked = picked === b.dataset.layer ? '' : b.dataset.layer;
-      openLayer(picked);
-    });
+    b.addEventListener('click', function () { setPaused(true); openLayer(b.dataset.layer); });
   });
   /* Pick by where each layer rests, not where it has moved to, so nothing flickers. */
   var bands = stack.dataset.bands.split(' ').map(Number);
@@ -73,13 +92,21 @@
     for (var i = bands.length - 1; i >= 0; i--) if (y < bands[i] + 14) return layerEls[i].dataset.layer;
     return '';
   }
-  stack.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') openLayer(layerAt(e) || picked); });
-  stack.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') openLayer(picked); });
-  stack.addEventListener('click', function (e) { picked = layerAt(e); openLayer(picked); });
+  function hover(on) { if (hovering !== on) { hovering = on; schedule(); } }
+  stack.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse') return;
+    var name = layerAt(e);
+    hover(!!name);
+    if (name) openLayer(name);
+  });
+  stack.addEventListener('pointerleave', function () { hover(false); });
+  stack.addEventListener('click', function (e) { var name = layerAt(e); if (name) { setPaused(true); openLayer(name); } });
+  document.addEventListener('visibilitychange', function () { schedule(); });
+  new IntersectionObserver(function (entries) { onScreen = entries[0].isIntersecting; schedule(); }).observe(stack);
+  schedule(1800);
 
   /* ---- Project slider: native scrolling, with the cards either side turned in 3D ---- */
   var slider = $('slider'), cardList = $('projectCards'), prevBtn = $('prevBtn'), nextBtn = $('nextBtn'), dots = $('dots');
-  var still = matchMedia('(prefers-reduced-motion: reduce)');
   var queued = false, now = -1;
   function cards() { return Array.prototype.slice.call(cardList.children); }
   function offset(card) { return card.offsetLeft + card.offsetWidth / 2 - slider.clientWidth / 2; }
@@ -91,9 +118,9 @@
       var d = (offset(c) - slider.scrollLeft) / c.offsetWidth, far = Math.abs(d), t = Math.min(far, 1);
       if (far < near) { near = far; best = i; }
       c.style.zIndex = 20 - Math.round(far * 2);
-      c.firstElementChild.style.transform = still.matches ? '' :
-        'perspective(1400px) translateX(' + (small ? 0 : -d * 11) + '%) translateZ(' + -t * (small ? 40 : 120) + 'px) rotateY(' +
-        Math.max(-1, Math.min(1, d)) * (small ? -14 : -28) + 'deg)';
+/* The tilt is a pose that follows the visitor's own scrolling, so it stays on with reduced motion. */
+      c.firstElementChild.style.transform = 'perspective(1200px) translateX(' + (small ? 0 : -d * 15) + '%) translateZ(' +
+        -t * (small ? 50 : 150) + 'px) rotateY(' + Math.max(-1, Math.min(1, d)) * (small ? -18 : -36) + 'deg)';
     });
     if (best === now && dots.children.length === all.length) return;
     now = best;
@@ -210,6 +237,62 @@
     })
     .catch(function () { /* The projects written in the page still show. */ });
 
+  /* ---- The contact helper: it waves hello, watches the pointer and follows the form ---- */
+  var bot = $('bot'), bubble = $('bubble');
+  function act(name) {
+    bot.classList.remove(name);
+    void bot.getBoundingClientRect(); /* lets the same animation run again */
+    bot.classList.add(name);
+  }
+  bot.addEventListener('animationend', function (e) {
+    ({ wave: ['wave'], blink: ['blink'], hop: ['hop'] }[e.animationName] || []).forEach(function (n) { bot.classList.remove(n); });
+  });
+  new IntersectionObserver(function (entries, watcher) {
+    if (!entries[0].isIntersecting) return;
+    watcher.disconnect();
+    bot.classList.add('built');
+    setTimeout(function () { act('wave'); }, 1100);
+    setTimeout(function () { act('blink'); }, 1900);
+  }, { threshold: 0.4 }).observe(bot);
+
+  var eyes = bot.querySelector('.eyes'), lights = bot.querySelectorAll('.light');
+  $('contact').addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse') return;
+    var r = bot.getBoundingClientRect();
+    var dx = Math.max(-1, Math.min(1, (e.clientX - r.left - r.width * 0.6) / 260));
+    var dy = Math.max(-1, Math.min(1, (e.clientY - r.top - r.height * 0.4) / 200));
+    /* The face is seen at an angle, so a look to the right also climbs. */
+    eyes.setAttribute('transform', 'translate(' + (dx * 4).toFixed(1) + ' ' + (dy * 3 - dx * 2).toFixed(1) + ')');
+  });
+
+  var LINES = { fname: 'Nice to meet you', femail: 'Where should he reply?', fcompany: 'Where are you writing from?', fmessage: 'Tell him what you have in mind' };
+  function filled(id) { return $(id).value.trim() !== '' && $(id).validity.valid; }
+  function followForm() {
+    var done = [filled('fname') || filled('fcompany'), filled('femail'), filled('fmessage')];
+    lights.forEach(function (l) {
+      l.classList.toggle('on', done[l.classList.contains('l0') ? 0 : l.classList.contains('l1') ? 1 : 2]);
+    });
+    bot.classList.toggle('ready', done[1] && done[2]);
+    return done[1] && done[2];
+  }
+  $('contactForm').addEventListener('focusin', function (e) {
+    if (!LINES[e.target.id]) return;
+    bubble.textContent = LINES[e.target.id];
+    act('blink');
+  });
+  $('contactForm').addEventListener('input', function (e) {
+    var ready = followForm(), name = $('fname').value.trim().split(/\s+/)[0].slice(0, 16);
+    if (ready) bubble.textContent = 'All set. Ready when you are';
+    else if (e.target.id === 'fname') bubble.textContent = name ? 'Nice to meet you, ' + name : LINES.fname;
+  });
+
+  $('copyEmail').addEventListener('click', function () {
+    var b = this;
+    function done(text) { b.textContent = text; setTimeout(function () { b.textContent = 'Copy'; }, 1800); }
+    if (!navigator.clipboard) { done('Can’t copy'); return; }
+    navigator.clipboard.writeText('saidinavahi42@gmail.com').then(function () { done('Copied'); }, function () { done('Can’t copy'); });
+  });
+
   /* ---- Contact form (FormSubmit.co) ---- */
   var form = $('contactForm'), statusEl = $('formStatus'), submitBtn = $('submitBtn');
   function say(text, cls) { statusEl.textContent = text; statusEl.className = 'form-status ' + (cls || ''); }
@@ -217,15 +300,17 @@
     e.preventDefault();
     submitBtn.disabled = true;
     say('Sending…');
+    bubble.textContent = 'On my way';
     fetch('https://formsubmit.co/ajax/64f2eda054e0a6078324d1e3f8b5a734', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body: JSON.stringify(Object.fromEntries(new FormData(form)))
     }).then(function (res) { return res.json(); }).then(function (data) {
       /* FormSubmit answers with the string "true" or "false". */
-      if (String(data.success) === 'true') { say('Message sent. I’ll get back to you soon.', 'ok'); form.reset(); }
-      else say('That didn’t send. Try again, or email me directly.', 'err');
+      if (String(data.success) === 'true') { say('Message sent. I’ll get back to you soon.', 'ok'); form.reset(); followForm(); bubble.textContent = 'Delivered. Thank you'; act('hop'); }
+      else { bubble.textContent = 'That didn’t go through'; say('That didn’t send. Try again, or email me directly.', 'err'); }
     }).catch(function () {
+      bubble.textContent = 'That didn’t go through';
       say('No connection to the mail service. Try again, or email me directly.', 'err');
     }).finally(function () { submitBtn.disabled = false; });
   });
