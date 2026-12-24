@@ -736,7 +736,7 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
   .repo-text { grid-column: 1 / -1; }
 }
 /* Certificates and the degree. Claude Academy cards are warm ivory with the orange mark and a small chat. */
-.cap { position: absolute; inset: 14% 0; width: 100%; height: 72%; overflow: visible; }
+.cap { width: 112px; overflow: visible; }
 .cap .top { fill: var(--white); }
 .cap .base { fill: oklch(86% 0.06 268); }
 .cap .cord { fill: none; stroke: var(--data); stroke-width: 4; stroke-linejoin: round; }
@@ -786,9 +786,12 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
 .award .rain { position: absolute; inset: 0 7% auto auto; display: flex; gap: 14px; height: 60%; }
 .award .rain i { width: 3px; height: 70%; border-radius: 2px; background: linear-gradient(#2f7fd0, #a9e6fb); transform-origin: top; }
 .award .rain i:nth-child(2) { height: 95%; } .award .rain i:nth-child(3) { height: 60%; } .award .rain i:nth-child(4) { height: 82%; } .award .rain i:nth-child(5) { height: 100%; } .award .rain i:nth-child(6) { height: 55%; }
-/* The degree */
-.degree .cap { inset: 8% 0 auto; height: 60%; }
-.degree .uni { position: absolute; inset: auto 0 10px; text-align: center; font-size: 1.375rem; font-weight: 700; font-stretch: var(--wide); letter-spacing: 0.04em; }
+/* The degree: the university's own emblem on white, beside a graduation cap. */
+.crest { position: relative; display: flex; align-items: center; justify-content: center; gap: 28px; height: 100%; }
+.crest .seal { display: grid; place-items: center; width: 136px; height: 136px; border-radius: 18px; background: #fff; box-shadow: 0 10px 22px -8px var(--shade); }
+.crest .seal img { width: 112px; height: auto; }
+.crest .grad { display: grid; justify-items: center; gap: 4px; }
+.crest b { font-size: 1.375rem; font-weight: 700; font-stretch: var(--wide); letter-spacing: 0.04em; }
 @media (prefers-reduced-motion: no-preference) {
   .slide.on .course .bar i { animation: write 6s ease-out infinite; }
   .slide.on .rain i { animation: rain 3.2s ease-in-out infinite alternate; }
@@ -799,4 +802,5 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
   .course { gap: 10px; padding: 12px; } .course ul { gap: 6px; } .course .play { width: 38px; height: 38px; }
   .award { padding: 14px 16px; } .award .tiles { bottom: 14px; left: 16px; gap: 6px; } .award .tiles b { padding: 4px 7px; font-size: 0.75rem; }
   .award .medal { right: 7%; bottom: 10px; width: 50px; }
+  .crest { gap: 18px; } .crest .seal { width: 104px; height: 104px; } .crest .seal img { width: 88px; } .cap { width: 84px; } .crest b { font-size: 1.125rem; }
 }
