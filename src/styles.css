@@ -497,17 +497,25 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
 .git { background: var(--ops); color: var(--on-colour); padding-block: var(--s-9); }
 .git-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-8); align-items: center; }
 .git-grid > div > .ico { width: 56px; height: 56px; margin-bottom: var(--s-5); }
-.git p { margin-block: var(--s-4) var(--s-5); max-width: 34ch; }
+.git p { margin-block: var(--s-4) var(--s-5); max-width: 44ch; }
 .git .act.solid { background: var(--on-colour); border-color: var(--on-colour); color: var(--white); }
 .git .act.solid:hover { background: var(--fe); border-color: var(--fe); }
 .git :focus-visible { outline-color: var(--on-colour); }
 .repos { border-top: 1px solid currentColor; }
 .repos li { border-bottom: 1px solid currentColor; }
-.repos a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--s-5); padding: var(--s-4) var(--s-2); text-decoration: none; transition: background-color 140ms var(--ease); }
-.repos a:hover { background: oklch(98.5% 0.006 268 / 0.4); }
-.repos strong { font-size: var(--text-lg); font-weight: 600; overflow-wrap: anywhere; }
-.repos span { grid-column: 1; }
-.repos small { grid-area: 1 / 2 / span 2; align-self: center; font-size: var(--text-sm); }
+.repos li { display: grid; grid-template-columns: minmax(0, 1fr) 176px 148px; gap: var(--s-4); align-items: center; padding-block: var(--s-3); }
+.repos strong { display: block; font-size: var(--text-lg); font-weight: 600; overflow-wrap: anywhere; }
+.repo-text span, .repo-text small { display: block; }
+.repo-text small { margin-top: var(--s-1, 4px); font-size: var(--text-sm); }
+.repo-pic { display: block; overflow: hidden; aspect-ratio: 2 / 1; border-radius: 10px; box-shadow: 0 8px 18px -8px var(--shade); }
+.repo-pic img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform 200ms var(--ease); }
+.repo-pic:hover img, .repo-pic:hover .ico { transform: scale(1.05); }
+.whale { display: grid; place-items: center; width: 100%; height: 100%; background: var(--fe); color: var(--white); }
+.whale .ico { width: 68px; height: 68px; transition: transform 200ms var(--ease); }
+.repo-acts { display: grid; gap: var(--s-2); }
+.repo-acts .act { justify-content: center; }
+.git .repo-acts .act:not(.solid) { border-color: var(--on-colour); color: var(--on-colour); background: transparent; }
+.git .repo-acts .act:not(.solid):hover { background: var(--on-colour); color: var(--white); }
 
 /* ---------- Certifications ---------- */
 .certs { padding-block: var(--s-10); }
@@ -730,3 +738,8 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
 @media (min-width: 761px) and (max-width: 1180px) { .build-side h2 { font-size: 1.75rem; } }
 /* On a phone each contact button gets the full width, so a username never breaks. */
 @media (max-width: 520px) { .reach li { grid-column: 1 / -1; } }
+/* The repo list on a phone: text on top, picture and buttons side by side below. */
+@media (max-width: 640px) {
+  .repos li { grid-template-columns: minmax(0, 1fr) 148px; }
+  .repo-text { grid-column: 1 / -1; }
+}

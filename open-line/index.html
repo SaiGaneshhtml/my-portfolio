@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Open Line: a chat that shows how WebSockets work</title>
+  <meta name="description" content="Type a message and watch it fly through the server to everyone in the room, live.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="./"><img src="favicon.svg" alt="" width="34" height="34">Open Line</a>
+    <p class="state" role="status"><i></i><span id="state">Connecting</span></p>
+    <a class="git" href="https://github.com/SaiGaneshhtml/websocket-chat-demo"><svg viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 014 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8 8 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a>
+  </header>
+
+  <main>
+    <section class="room" aria-label="The room">
+      <div id="stage" aria-hidden="true">
+        <div class="rug"></div>
+        <svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+        <div class="hub"><svg viewBox="0 0 120 120"><path class="wire" d="M60 26V12"/><circle class="bulb" cx="60" cy="9" r="7"/><rect class="box" x="14" y="24" width="92" height="82" rx="24"/><rect class="screen" x="26" y="36" width="68" height="42" rx="14"/><g class="eyes"><circle cx="47" cy="55" r="5"/><circle cx="73" cy="55" r="5"/></g><path class="mouth" d="M52 65q8 7 16 0"/><g class="lights"><circle cx="38" cy="92" r="4.5"/><circle cx="54" cy="92" r="4.5"/><circle cx="70" cy="92" r="4.5"/></g></svg><span>Server</span></div>
+        <div class="seats"></div>
+      </div>
+      <dl class="numbers">
+        <div><dt>In the room</dt><dd id="people">0</dd></div>
+        <div><dt>Deliveries</dt><dd id="passed">0</dd></div>
+        <div><dt>Round trip</dt><dd><span id="delay">-</span> <small>ms</small></dd></div>
+      </dl>
+    </section>
+
+    <section class="panel">
+      <form id="join">
+        <h1>Say something and watch it fly</h1>
+        <p>Your message goes to the server, and the server hands it to everyone at the same moment.</p>
+        <div class="you">
+          <div id="mine"></div>
+          <div>
+            <div id="colors" role="group" aria-label="Colour of your face"></div>
+            <button type="button" id="shape" class="soft">Change shape</button>
+          </div>
+        </div>
+        <label for="name">Your name</label>
+        <div class="field"><input id="name" maxlength="20" autocomplete="nickname" placeholder="For example, Sam"><button>Join the room</button></div>
+        <p id="join-problem" class="problem" role="alert"></p>
+      </form>
+
+      <div id="chat">
+        <p class="hint">Nobody else is real here: this is a practice room with four scripted friends. Run the project to chat with real people.</p>
+        <ol id="messages" aria-live="polite" aria-label="Messages" tabindex="0"></ol>
+        <div class="quick" aria-label="Quick messages"><button type="button" data-say="Hello everyone! 👋">Hello everyone! 👋</button><button type="button" data-say="Can you all see this?">Can you all see this?</button></div>
+        <form id="compose">
+          <label class="sr" for="text">Message</label>
+          <input id="text" maxlength="300" autocomplete="off" placeholder="Write a message">
+          <button aria-label="Send"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></button>
+        </form>
+        <p id="problem" class="problem" role="alert"></p>
+      </div>
+    </section>
+  </main>
+
+  <section class="why">
+    <h2>Why is it so quick?</h2>
+    <div class="two">
+      <article class="slow">
+        <h3>The old way: keep asking</h3>
+        <div class="track" aria-hidden="true"><b class="pc"></b><i></i><i></i><i></i><b class="srv"></b></div>
+        <p>The page asks "Anything new?" every few seconds. Most answers are "no", and real news has to wait for the next question.</p>
+      </article>
+      <article class="quickly">
+        <h3>WebSocket: one open line</h3>
+        <div class="track" aria-hidden="true"><b class="pc"></b><i></i><i></i><i></i><b class="srv"></b></div>
+        <p>The page calls once and stays on the line, like a phone call. Both sides can speak whenever they want.</p>
+      </article>
+    </div>
+    <p class="foot">Made by <a href="https://saiganesh-dinavahi.netlify.app">Sai Ganesh Dinavahi</a> with plain JavaScript, Node.js and ws. First inspired by a Fireship demo.</p>
+  </section>
+</body>
+</html>
