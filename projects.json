@@ -1,13 +1,17 @@
 {
-  "last_synced": "2026-12-24T07:00:46.638Z",
+  "last_synced": "2026-12-25T07:23:15.188Z",
   "projects": [
     {
       "name": "5g-decoded",
       "display_name": "5G Decoded",
       "description": "Interactive 3D explainer of 5G technology — Three.js, glassmorphism, scroll-driven animations",
+      "problem": "Most 5G explanations are walls of acronyms.",
+      "why": "Newcomers can't picture how the parts fit together.",
+      "solution": "A 3D ride follows one message from phone to internet, with every part you can turn, pick and take apart.",
+      "thumbnail": "https://raw.githubusercontent.com/SaiGaneshhtml/5g-decoded/main/docs/screenshots/start.webp",
       "homepage": "https://5g-decoded.netlify.app",
       "github_url": "https://github.com/SaiGaneshhtml/5g-decoded",
-      "language": "HTML",
+      "language": "JavaScript",
       "topics": [
         "3d",
         "5g",
@@ -19,7 +23,7 @@
         "ui-ux"
       ],
       "stars": 0,
-      "updated_at": "2026-12-23T12:12:57Z"
+      "updated_at": "2026-12-24T10:07:27Z"
     }
   ]
 }
