@@ -1,6 +1,21 @@
 {
-  "last_synced": "2026-12-26T06:58:15.887Z",
+  "last_synced": "2026-12-26T17:19:05.229Z",
   "projects": [
+    {
+      "name": "agent-5g",
+      "display_name": "Agent 5G",
+      "description": "",
+      "problem": "When part of an app goes down, someone has to dig through logs to learn why.",
+      "why": "Until the real cause is found, users are stuck and guesses waste time.",
+      "solution": "An AI agent finds the cause, shows proof and offers a safe fix. Nothing runs without your yes.",
+      "thumbnail": "https://raw.githubusercontent.com/SaiGaneshhtml/agent-5g/main/docs/screenshots/cause.webp",
+      "homepage": "",
+      "github_url": "https://github.com/SaiGaneshhtml/agent-5g",
+      "language": "Python",
+      "topics": [],
+      "stars": 0,
+      "updated_at": "2026-12-25T15:08:52Z"
+    },
     {
       "name": "5g-decoded",
       "display_name": "5G Decoded",
