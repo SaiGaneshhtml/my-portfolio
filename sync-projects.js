@@ -167,6 +167,7 @@ async function main() {
 
   // Write output
   const fs = require('fs');
+  if (fs.existsSync(OUTPUT_FILE) && JSON.stringify(JSON.parse(fs.readFileSync(OUTPUT_FILE, 'utf8')).projects) === JSON.stringify(doneProjects)) return console.log('No project changes.');
   const output = {
     last_synced: new Date().toISOString(),
     projects: doneProjects,
